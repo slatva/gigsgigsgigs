@@ -29,4 +29,6 @@ a{color:var(--sds-color-text-default-default)}
 .stack{display:flex;flex-direction:column}
 
 .list-hero.add-hero{background:linear-gradient(112deg,var(--sds-color-line-orange-panel) 0 68%,var(--sds-color-line-orange) 68% 100%)}
-.tabbar .navigation-button{width:auto;flex:none;--border-radius:var(--sds-size-radius-400);border-radius:var(--sds-size-radius-400)}
+/* The tab bar keeps a fixed size, like native iOS tab bars: it does not grow with Text Size, so the labels never get cut off. */
+.tabbar{gap:16px;padding:8px 16px max(12px, env(safe-area-inset-bottom))!important}
+.tabbar .navigation-button{width:auto;flex:none;--border-radius:8px;border-radius:8px;padding:8px 16px;gap:8px;font-size:14px!important;line-height:1.3!important;white-space:nowrap}
