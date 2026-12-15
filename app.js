@@ -59,11 +59,14 @@
   function Card(props) {
     var e = props.e, v = VENUES[e.venue], saved = props.saved;
     return html`<article class=${'card ' + lineOf(e.genre)}>
+      <div class="card-head">${e.genre}</div>
+      <div class="card-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="card-body">
       <button class="ev-open" type="button" onClick=${props.onOpen}>
-        <span class="text-body-small-strong" style=${{ color: 'var(--sds-color-text-default-secondary)' }}>${props.when}</span>
+        ${props.when ? html`<span class="text-body-small-strong" style=${{ color: 'var(--sds-color-text-default-secondary)' }}>${props.when}</span>` : null}
         <span class="text-heading">${e.title}</span>
         <span class="text-body-small" style=${{ margin: 0, color: 'var(--sds-color-text-default-secondary)' }}>${v.name + ' · ' + (props.city === 'all' ? v.city : v.area)}</span>
-        ${props.spec ? html`<span class="tape-spec">${(e.doors ? 'Doors ' + e.doors + ' · ' : '') + e.age}</span>` : null}
+        ${props.spec ? html`<span class="tape-spec">${(e.doors ? 'Doors ' + e.doors : 'Starts ' + e.time) + ' · ' + e.age}</span>` : null}
         <span style=${{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--sds-size-space-200)', marginTop: 'var(--sds-size-space-100)' }}>
           ${props.spec ? html`<span class="text-body-small-strong">${priceText(e.price)}</span>` : null}
           ${e.cancelled ? html`<${SDS.Tag} scheme="danger" variant="secondary">Cancelled</${SDS.Tag}>` : null}
@@ -74,8 +77,7 @@
           ? html`<${SDS.Button} variant="subtle" size="small" aria-label=${'Remove ' + e.title + ' from saved'} onPress=${props.onToggle}>Remove</${SDS.Button}>`
           : html`<${SDS.IconButton} variant="subtle" aria-label=${(saved ? 'Remove ' : 'Save ') + e.title} aria-pressed=${saved} onPress=${props.onToggle}><${I.IconBookmark} size="20" /></${SDS.IconButton}>`}
       </div>
-      <div class="tape-spine">${e.genre}</div>
-      <div class="card-band" aria-hidden="true"><i></i><i></i></div>
+      </div>
     </article>`;
   }
 
@@ -171,7 +173,7 @@
             return html`<section key=${g.date} class="stack" style=${{ gap: 'var(--sds-size-space-200)' }}>
               <h2 class="tape-label" style=${{ margin: 0, paddingBottom: 'var(--sds-size-space-100)', boxShadow: 'inset 0 -1px 0 var(--sds-color-border-default-secondary)' }}>${dayLabel(g.date)}</h2>
               ${g.items.map(function (e) {
-                return html`<${Card} key=${e.id} e=${e} when=${e.time} city=${city} spec=${true} saved=${!!saved[e.id]} onOpen=${function () { open(e); }} onToggle=${function () { toggleSave(e); }} />`;
+                return html`<${Card} key=${e.id} e=${e} city=${city} spec=${true} saved=${!!saved[e.id]} onOpen=${function () { open(e); }} onToggle=${function () { toggleSave(e); }} />`;
               })}
             </section>`;
           })}
@@ -216,12 +218,12 @@
                 <dt class="tape-label" style=${{ color: 'var(--sds-color-text-default-secondary)' }}>${f.label}</dt>
                 <dd class="text-body-base" style=${{ margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--sds-size-space-300)' }}>
                   <span style=${{ whiteSpace: 'pre-line' }}>${f.value}</span>
-                  ${f.ticket ? html`<${SDS.Button} variant="subtle" aria-label="Get tickets, opens the ticket seller's site" onPress=${function () { flash('Opening the ticket seller…'); }}>Get tickets<${I.IconExternalLink} size="20" /></${SDS.Button}>` : null}
                 </dd>
               </div>`;
             })}
           </dl>
           <div class="stack" style=${{ alignItems: 'flex-start', gap: 'var(--sds-size-space-100)', paddingTop: 'var(--sds-size-space-300)', boxShadow: 'inset 0 1px 0 var(--sds-color-border-default-default)' }}>
+            ${!sel.cancelled && sel.link ? html`<${SDS.Button} variant="subtle" aria-label="Get tickets, opens the ticket seller's site" onPress=${function () { flash('Opening the ticket seller…'); }}><${I.IconExternalLink} size="20" />Get tickets</${SDS.Button}>` : null}
             <div class=${isSaved ? 'is-saved' : ''}><${SDS.Button} variant="subtle" aria-pressed=${isSaved} onPress=${function () { toggleSave(sel); }}><${I.IconBookmark} size="20" />${isSaved ? 'Saved' : 'Save'}</${SDS.Button}></div>
             <${SDS.Button} variant="subtle" onPress=${function () { flash('Added to your calendar.'); }}><${I.IconCalendar} size="20" />Add to calendar</${SDS.Button}>
             <${SDS.Button} variant="subtle" onPress=${function () { share(sel); }}><${I.IconShare2} size="20" />Share</${SDS.Button}>
@@ -248,8 +250,11 @@
       var venueItems = Object.keys(VENUES).map(function (id) { return { id: id, name: VENUES[id].name }; });
       var genreItems = GENRES.map(function (g) { return { id: g, name: g }; });
       body = html`<div class="scroll" ref=${scrollRef}>
-        <header class="safe-top" style=${{ padding: 'var(--sds-size-space-600) var(--sds-size-space-400) var(--sds-size-space-400)' }}>
-          <h1 class="text-title-page" style=${{ margin: 0 }}>Add event</h1>
+        <header style=${{ padding: 'var(--sds-size-space-600) var(--sds-size-space-400) var(--sds-size-space-600)' }}>
+          <div class="list-hero add-hero"><div class="tape-lockup">
+            <span class="tape-tagline">Live music finder</span>
+            <h1 class="text-title-page" style=${{ margin: 0 }}>Add event</h1>
+          </div></div>
         </header>
         <form class="stack" noValidate onSubmit=${submit} style=${{ padding: '0 var(--sds-size-space-400) var(--sds-size-space-800)', gap: 'var(--sds-size-space-400)' }}>
           <${SDS.InputField} label="Performer" value=${form.performer} onChange=${function (x) { setForm('performer', x); }} isInvalid=${!!errors.performer} errorMessage=${errors.performer || ''} />
