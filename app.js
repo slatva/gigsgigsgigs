@@ -97,6 +97,7 @@
     var _toast = useState(null), toast = _toast[0], setToast = _toast[1];
     var _tick = useState(0), setTick = _tick[1];
     var toastTimer = useRef(null), scrollRef = useRef(null), busyRef = useRef(false), swipeRef = useRef(null);
+    var dirRef = useRef(1); // 1 = forward, -1 = back: which way the next page shifts in
 
     function flash(msg) { setToast(msg); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(function () { setToast(null); }, 2600); }
 
@@ -129,7 +130,7 @@
 
     useEffect(function () { if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [screen, selId]);
 
-    function go(name) { setScreen(name); setToast(null); }
+    function go(name) { dirRef.current = name === 'list' ? -1 : 1; setScreen(name); setToast(null); }
     function startEdit() { setEditing(true); setDraft(''); setAddrError(''); go('settings'); }
     function saveAddress(ev) {
       ev.preventDefault();
@@ -158,9 +159,9 @@
       else {
         var long = (sel.details || '').length > 160 || (sel.details || '').split('\n').length > 3;
         var idx = events.indexOf(sel), prevEv = events[idx - 1], nextEv = events[idx + 1];
-        var openEv = function (e) { setSelId(e.id); setDetailsOpen(false); };
-        var goPrev = function () { if (prevEv) openEv(prevEv); else go('list'); };
-        var goNext = function () { if (nextEv) openEv(nextEv); };
+        var openEv = function (e, dir) { dirRef.current = dir; setSelId(e.id); setDetailsOpen(false); };
+        var goPrev = function () { if (prevEv) openEv(prevEv, -1); else go('list'); };
+        var goNext = function () { if (nextEv) openEv(nextEv, 1); };
         // Swipe left for the next event, right for the previous one. Right on the first event goes back to the list.
         var onTouchStart = function (ev) { var t = ev.touches[0]; swipeRef.current = { x: t.clientX, y: t.clientY, at: Date.now() }; };
         var onTouchEnd = function (ev) {
@@ -215,7 +216,18 @@
       }
     } else if (screen === 'settings') {
       var showForm = editing || !hasAddress;
-      body = html`<div class="scroll" ref=${scrollRef}>
+      // Swipe right to go back to the list. Not from inside a text field, where a sideways drag moves through the text.
+      var setStart = function (ev) {
+        var inField = ev.target && ev.target.closest && ev.target.closest('input, textarea');
+        var t = ev.touches[0]; swipeRef.current = inField ? null : { x: t.clientX, y: t.clientY, at: Date.now() };
+      };
+      var setEnd = function (ev) {
+        var s0 = swipeRef.current; swipeRef.current = null;
+        if (!s0) return;
+        var t = ev.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+        if (dx >= 60 && dx >= Math.abs(dy) * 1.5 && Date.now() - s0.at <= 800) go('list');
+      };
+      body = html`<div class="scroll" ref=${scrollRef} onTouchStart=${setStart} onTouchEnd=${setEnd}>
         <header class="safe-top stack" style=${{ padding: 'var(--sds-size-space-300) var(--sds-size-space-400) var(--sds-size-space-400)', gap: 'var(--sds-size-space-300)' }}>
           <div style=${{ alignSelf: 'flex-start', marginLeft: 'calc(-1 * var(--sds-size-space-200))' }}>
             <${SDS.IconButton} variant="subtle" aria-label="Back to events" onPress=${function () { go('list'); }}><${I.IconArrowLeft} size="24" /></${SDS.IconButton}>
@@ -345,9 +357,13 @@
       </div>`;
     }
 
+    // Fade and small shift: the incoming page fades in while moving 16px in the direction of travel.
+    // The list doesn't animate when you return to it, so it never flickers.
+    var pageKey = screen + ':' + (screen === 'detail' ? selId : '');
+    var anim = screen === 'list' ? '' : dirRef.current < 0 ? ' enter-back' : ' enter-fwd';
     return html`<div class="app">
       <div class=${screen === 'settings' ? 'statusbar on-page' : 'statusbar'} aria-hidden="true"></div>
-      ${body}
+      <div key=${pageKey} class=${'page' + anim}>${body}</div>
       <div class="toast" role="status" aria-live="polite">${toast ? html`<div><span class="text-body-strong">${toast}</span></div>` : null}</div>
     </div>`;
   }
