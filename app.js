@@ -335,5 +335,10 @@
     </div>`;
   }
 
+  // iOS 26 home-screen apps can keep a shrunken screen after the keyboard closes. Nudging the page back to the top when a field loses focus restores it.
+  document.addEventListener('focusout', function (ev) {
+    if (ev.target && /^(INPUT|TEXTAREA)$/.test(ev.target.tagName)) setTimeout(function () { window.scrollTo(0, 0); }, 50);
+  });
+
   ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
 })();
