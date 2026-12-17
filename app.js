@@ -335,9 +335,24 @@
     </div>`;
   }
 
-  // iOS 26 home-screen apps can keep a shrunken screen after the keyboard closes. Nudging the page back to the top when a field loses focus restores it.
+  // iOS 26 home-screen apps on some iPhones report a screen shorter than the real one (the status bar's height is missing),
+  // which leaves a blank band at the bottom and puts the top under the clock. Measure the real screen and fill it.
+  function fitScreen() {
+    if (!window.navigator.standalone) return;
+    var portrait = window.matchMedia('(orientation: portrait)').matches;
+    var h = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    var missing = h - window.innerHeight;
+    var root = document.documentElement.style;
+    root.setProperty('--app-h', h + 'px');
+    root.setProperty('--sb-fix', missing > 0 && missing < 80 ? missing + 'px' : '0px');
+    root.setProperty('--home-fix', missing > 0 && missing < 80 ? '34px' : '0px'); // room for the home indicator, which is then also unreported
+  }
+  fitScreen();
+  window.addEventListener('resize', fitScreen);
+  window.addEventListener('orientationchange', function () { setTimeout(fitScreen, 300); });
+  // The keyboard can also leave the screen shrunken after it closes. Put the page back when a field loses focus.
   document.addEventListener('focusout', function (ev) {
-    if (ev.target && /^(INPUT|TEXTAREA)$/.test(ev.target.tagName)) setTimeout(function () { window.scrollTo(0, 0); }, 50);
+    if (ev.target && /^(INPUT|TEXTAREA)$/.test(ev.target.tagName)) setTimeout(function () { window.scrollTo(0, 0); fitScreen(); }, 50);
   });
 
   ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));

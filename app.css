@@ -1,11 +1,11 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--sds-color-background-default-default)}
 body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 a{color:var(--sds-color-text-default-default)}
-/* Sized to the full screen height (100lvh) rather than pinned to the bottom: on iOS 26 home-screen apps the bottom edge can be reported too high, which leaves a blank band. */
-.app{position:fixed;top:0;right:0;left:0;height:100vh;height:100lvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--sds-color-background-default-default);color:var(--sds-color-text-default-default);font-family:var(--sds-typography-family-sans);overflow:hidden}
-.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+/* On some iPhones with iOS 26, a home-screen app is told the screen is shorter than it is, and that the status bar takes no space. app.js measures the real screen and sets --app-h and --sb-fix. */
+.app{position:fixed;top:0;right:0;left:0;height:100vh;height:var(--app-h,100lvh);max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--sds-color-background-default-default);color:var(--sds-color-text-default-default);font-family:var(--sds-typography-family-sans);overflow:hidden}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:max(env(safe-area-inset-bottom),var(--home-fix,0px))}
 /* A black strip under the phone's status bar, like the top of a cassette shell, so the clock stays readable and content never scrolls under it. */
-.statusbar{flex-shrink:0;height:env(safe-area-inset-top);background:#141414}
+.statusbar{flex-shrink:0;height:max(env(safe-area-inset-top),var(--sb-fix,0px));background:#141414}
 .stack{display:flex;flex-direction:column}
 .muted{color:var(--sds-color-text-default-secondary)}
 
@@ -30,7 +30,7 @@ a{color:var(--sds-color-text-default-default)}
 .addr-form *{overflow-wrap:anywhere}
 .skel{height:7rem;background:var(--sds-color-background-default-tertiary);border-radius:var(--sds-size-radius-200)}
 
-.toast{position:absolute;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:2}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(24px + max(env(safe-area-inset-bottom),var(--home-fix,0px)));z-index:2}
 .toast>div{background:var(--sds-color-background-brand-default);color:var(--sds-color-text-brand-on-brand);border-radius:var(--sds-size-radius-200);padding:var(--sds-size-space-300) var(--sds-size-space-400);box-shadow:var(--sds-effects-shadows-drop-shadow-400)}
 .help{padding:var(--sds-size-space-300) var(--sds-size-space-400);background:var(--sds-color-background-default-secondary);box-shadow:inset 0 0 0 1px var(--sds-color-border-default-default);border-radius:var(--sds-size-radius-200)}
 .help summary{cursor:pointer;display:list-item;padding:10px 0}
