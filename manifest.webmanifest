@@ -1,13 +1,13 @@
 {
-  "name": "Gigs Gigs Gigs",
-  "short_name": "Gigs",
-  "description": "Local live music events.",
+  "name": "My events",
+  "short_name": "My events",
+  "description": "The Facebook events you're going to or interested in.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f6f3ec",
-  "theme_color": "#2b4fb8",
+  "theme_color": "#b5500f",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
