@@ -162,14 +162,14 @@
         var openEv = function (e, dir) { dirRef.current = dir; setSelId(e.id); setDetailsOpen(false); };
         var goPrev = function () { if (prevEv) openEv(prevEv, -1); else go('list'); };
         var goNext = function () { if (nextEv) openEv(nextEv, 1); };
-        // Swipe left for the next event, right for the previous one. Right on the first event goes back to the list.
+        // Swipe left for the next event. Swipe right always goes back to the list, like the back arrow.
         var onTouchStart = function (ev) { var t = ev.touches[0]; swipeRef.current = { x: t.clientX, y: t.clientY, at: Date.now() }; };
         var onTouchEnd = function (ev) {
           var s0 = swipeRef.current; swipeRef.current = null;
           if (!s0) return;
           var t = ev.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
           if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - s0.at > 800) return;
-          if (dx < 0) goNext(); else goPrev();
+          if (dx < 0) goNext(); else go('list');
         };
         body = html`<div class="scroll" ref=${scrollRef} onTouchStart=${onTouchStart} onTouchEnd=${onTouchEnd}>
           <header class="cover safe-top" style=${{ padding: 'var(--sds-size-space-300) var(--sds-size-space-400) var(--sds-size-space-600)', display: 'flex', flexDirection: 'column', gap: 'var(--sds-size-space-400)' }}>
@@ -357,7 +357,7 @@
       </div>`;
     }
 
-    // Fade and small shift: the incoming page fades in while moving 16px in the direction of travel.
+    // Fade and small shift: the incoming page fades in while moving 24px in the direction of travel.
     // The list doesn't animate when you return to it, so it never flickers.
     var pageKey = screen + ':' + (screen === 'detail' ? selId : '');
     var anim = screen === 'list' ? '' : dirRef.current < 0 ? ' enter-back' : ' enter-fwd';

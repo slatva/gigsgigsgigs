@@ -55,8 +55,8 @@ a{color:var(--sds-color-text-default-default)}
 /* iOS 26 lays a light fade over the status bar area. Where it does (html.ios-top-fix, set by app.js), a deeper gold under it comes out close to champagne. */
 @media (prefers-color-scheme:light){html.ios-top-fix .statusbar:not(.on-page){background:linear-gradient(180deg,#a67b25 0%,#b48f45 55%,var(--sds-color-line-gold-panel) 100%)}}
 .page{flex:1;min-height:0;display:flex;flex-direction:column}
-.enter-fwd{animation:page-in-fwd 160ms cubic-bezier(.2,.8,.2,1)}
-.enter-back{animation:page-in-back 160ms cubic-bezier(.2,.8,.2,1)}
-@keyframes page-in-fwd{from{opacity:0;transform:translateX(16px)}}
-@keyframes page-in-back{from{opacity:0;transform:translateX(-16px)}}
+.enter-fwd{animation:page-in-fwd 180ms cubic-bezier(.2,.8,.2,1)}
+.enter-back{animation:page-in-back 180ms cubic-bezier(.2,.8,.2,1)}
+@keyframes page-in-fwd{from{opacity:0;transform:translateX(24px)}}
+@keyframes page-in-back{from{opacity:0;transform:translateX(-24px)}}
 @media (prefers-reduced-motion:reduce){.enter-fwd,.enter-back{animation:none}}
