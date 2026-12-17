@@ -96,7 +96,7 @@
     var _aerr = useState(''), addrError = _aerr[0], setAddrError = _aerr[1];
     var _toast = useState(null), toast = _toast[0], setToast = _toast[1];
     var _tick = useState(0), setTick = _tick[1];
-    var toastTimer = useRef(null), scrollRef = useRef(null), busyRef = useRef(false);
+    var toastTimer = useRef(null), scrollRef = useRef(null), busyRef = useRef(false), swipeRef = useRef(null);
 
     function flash(msg) { setToast(msg); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(function () { setToast(null); }, 2600); }
 
@@ -157,7 +157,20 @@
       if (!sel) { body = null; setTimeout(function () { go('list'); }, 0); }
       else {
         var long = (sel.details || '').length > 160 || (sel.details || '').split('\n').length > 3;
-        body = html`<div class="scroll" ref=${scrollRef}>
+        var idx = events.indexOf(sel), prevEv = events[idx - 1], nextEv = events[idx + 1];
+        var openEv = function (e) { setSelId(e.id); setDetailsOpen(false); };
+        var goPrev = function () { if (prevEv) openEv(prevEv); else go('list'); };
+        var goNext = function () { if (nextEv) openEv(nextEv); };
+        // Swipe left for the next event, right for the previous one. Right on the first event goes back to the list.
+        var onTouchStart = function (ev) { var t = ev.touches[0]; swipeRef.current = { x: t.clientX, y: t.clientY, at: Date.now() }; };
+        var onTouchEnd = function (ev) {
+          var s0 = swipeRef.current; swipeRef.current = null;
+          if (!s0) return;
+          var t = ev.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+          if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - s0.at > 800) return;
+          if (dx < 0) goNext(); else goPrev();
+        };
+        body = html`<div class="scroll" ref=${scrollRef} onTouchStart=${onTouchStart} onTouchEnd=${onTouchEnd}>
           <header class="cover safe-top" style=${{ padding: 'var(--sds-size-space-300) var(--sds-size-space-400) var(--sds-size-space-600)', display: 'flex', flexDirection: 'column', gap: 'var(--sds-size-space-400)' }}>
             <div style=${{ alignSelf: 'flex-start', marginLeft: 'calc(-1 * var(--sds-size-space-200))' }}>
               <${SDS.IconButton} variant="subtle" aria-label="Back to events" onPress=${function () { go('list'); }}><${I.IconArrowLeft} size="24" /></${SDS.IconButton}>
@@ -193,6 +206,10 @@
             ${sel.url ? html`<div style=${{ paddingTop: 'var(--sds-size-space-300)', boxShadow: 'inset 0 1px 0 var(--sds-color-border-default-default)' }}>
               <${SDS.Button} variant="neutral" onPress=${function () { window.open(sel.url, '_blank', 'noopener'); }}><${I.IconExternalLink} size="20" />Open in Facebook</${SDS.Button}>
             </div>` : null}
+            ${prevEv || nextEv ? html`<nav class="ev-nav" aria-label="Other events">
+              ${prevEv ? html`<${SDS.Button} variant="subtle" aria-label=${'Previous event: ' + prevEv.title} onPress=${goPrev}><${I.IconArrowLeft} size="20" />Previous</${SDS.Button}>` : html`<span></span>`}
+              ${nextEv ? html`<${SDS.Button} variant="subtle" aria-label=${'Next event: ' + nextEv.title} onPress=${goNext}>Next<${I.IconArrowRight} size="20" /></${SDS.Button}>` : null}
+            </nav>` : null}
           </div>
         </div>`;
       }
@@ -345,6 +362,7 @@
     var root = document.documentElement.style;
     root.setProperty('--app-h', h + 'px');
     root.setProperty('--sb-fix', missing > 0 && missing < 80 ? missing + 'px' : '0px');
+    document.documentElement.classList.toggle('ios-top-fix', missing > 0 && missing < 80);
     root.setProperty('--home-fix', missing > 0 && missing < 80 ? '34px' : '0px'); // room for the home indicator, which is then also unreported
   }
   fitScreen();
