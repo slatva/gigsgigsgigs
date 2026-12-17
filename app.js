@@ -1,4 +1,4 @@
-/* My Facebook events: shows the events you're going to or interested in on Facebook.
+/* GigsGigsGigs: shows the events you're going to or interested in on Facebook.
    The feed address is stored only on this phone (localStorage) and sent only to the helper. */
 (function () {
   'use strict';
@@ -76,6 +76,9 @@
       });
     }, function () { var err = new Error('network'); err.kind = 'error'; throw err; });
   }
+
+  var RESPONSE_LABELS = { going: 'Going', interested: 'Interested', invited: 'Invited', declined: 'Not going' };
+  function responseLabel(e) { return RESPONSE_LABELS[e.response] || ''; }
 
   function Lines() { return html`<div class="lines" aria-hidden="true"><i></i><i></i><i></i></div>`; }
 
@@ -160,7 +163,7 @@
               <${SDS.IconButton} variant="subtle" aria-label="Back to events" onPress=${function () { go('list'); }}><${I.IconArrowLeft} size="24" /></${SDS.IconButton}>
             </div>
             <div class="tape-lockup">
-              <span class="tape-tagline">${shortDate(sel.startD) + (sel.allDay ? '' : ' · ' + hm(sel.startD))}</span>
+              <span class="tagline-row"><span class="tape-tagline">${shortDate(sel.startD) + (sel.allDay ? '' : ' · ' + hm(sel.startD))}</span>${responseLabel(sel) ? html`<span class="tape-tagline">${responseLabel(sel)}</span>` : null}</span>
               <h1 class="text-title-page" style=${{ margin: 0 }}>${sel.title}</h1>
             </div>
           </header>
@@ -174,6 +177,10 @@
               ${sel.place ? html`<div class="stack" style=${{ gap: '2px' }}>
                 <dt class="tape-label muted">Where</dt>
                 <dd class="text-body-base" style=${{ margin: 0 }}>${sel.place}</dd>
+              </div>` : null}
+              ${sel.organizer ? html`<div class="stack" style=${{ gap: '2px' }}>
+                <dt class="tape-label muted">Organiser</dt>
+                <dd class="text-body-base" style=${{ margin: 0 }}>${sel.organizer}</dd>
               </div>` : null}
               ${sel.details ? html`<div class="stack" style=${{ gap: '2px' }}>
                 <dt class="tape-label muted">Details</dt>
@@ -202,13 +209,22 @@
           <section class="stack" aria-labelledby="h-feed" style=${{ gap: 'var(--sds-size-space-300)' }}>
             <h2 id="h-feed" class="tape-label section-head">Facebook feed</h2>
             ${showForm ? html`<form class="stack addr-form" noValidate onSubmit=${saveAddress} style=${{ gap: 'var(--sds-size-space-300)' }}>
-              <${SDS.InputField} label="Feed address" description="The calendar address from Facebook. It's stored only on this phone." type="url" inputMode="url" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck=${false}
+              <${SDS.InputField} label="Feed address" description="Your personal calendar address from Facebook." type="url" inputMode="url" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck=${false}
                 placeholder="https://www.facebook.com/events/ical/upcoming/…" value=${draft} onChange=${function (v) { setDraft(v); setAddrError(''); }}
                 isInvalid=${!!addrError} errorMessage=${addrError} />
               <div style=${{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sds-size-space-200)' }}>
                 <${SDS.Button} variant="primary" type="submit">Save address</${SDS.Button}>
                 ${hasAddress ? html`<${SDS.Button} variant="subtle" onPress=${function () { setEditing(false); setDraft(''); setAddrError(''); }}>Cancel</${SDS.Button}>` : null}
               </div>
+              <details class="help">
+                <summary class="text-body-strong">Where do I find the address?</summary>
+                <ol class="text-body-base">
+                  <li>On a computer, open <a href="https://www.facebook.com/events/calendar" target="_blank" rel="noopener">facebook.com/events/calendar</a>.</li>
+                  <li>Right-click the Add to calendar button and choose Copy link address.</li>
+                  <li>Get the link to your phone in a way only you can see, such as a note to yourself, and paste it above.</li>
+                </ol>
+                <p class="text-body-small muted" style=${{ margin: 0 }}>Treat the address like a password. Anyone who has it can see your events.</p>
+              </details>
             </form>` : html`<div class="stack" style=${{ gap: 'var(--sds-size-space-300)' }}>
               <div class="stack" style=${{ gap: '2px' }}>
                 <span class="text-body-strong">Feed address saved on this phone</span>
@@ -231,6 +247,11 @@
             <p class="text-body-small muted" style=${{ margin: 0 }}>The list updates when you open the app if it's more than an hour old.</p>
             <div><${SDS.Button} variant="neutral" isDisabled=${busy} onPress=${function () { refresh(); }}><${I.IconRefreshCw} size="20" />${busy ? 'Refreshing…' : 'Refresh now'}</${SDS.Button}></div>
           </section>` : null}
+          <section class="stack" aria-labelledby="h-priv" style=${{ gap: 'var(--sds-size-space-300)' }}>
+            <h2 id="h-priv" class="tape-label section-head">Privacy</h2>
+            <p class="text-body-base" style=${{ margin: 0 }}>Your feed address and your events are saved only on this phone. Nothing is saved anywhere else.</p>
+            <p class="text-body-base" style=${{ margin: 0 }}>To fetch your events, the app sends the address to its helper server. The helper passes it on to Facebook, returns your events to the app and keeps no copy.</p>
+          </section>
         </div>
       </div>`;
     } else {
@@ -261,6 +282,7 @@
       if (!hasAddress) content = html`<div class="stack" style=${{ alignItems: 'flex-start', gap: 'var(--sds-size-space-400)', paddingTop: 'var(--sds-size-space-400)' }}>
         <h2 class="text-heading" style=${{ margin: 0 }}>Connect your Facebook events</h2>
         <p class="text-body-base" style=${{ margin: 0 }}>Paste the address of your Facebook events calendar. The events you're going to or interested in then show up here.</p>
+        <p class="text-body-small muted" style=${{ margin: 0 }}>The address and your events are saved only on this phone.</p>
         <${SDS.Button} variant="primary" onPress=${startEdit}>Add feed address</${SDS.Button}>
       </div>`;
       else if (status === 'loading' && !cache) content = html`<div class="stack" style=${{ gap: 'var(--sds-size-space-300)' }}>
@@ -276,7 +298,7 @@
           <h2 class="tape-label" style=${{ margin: 0 }}>${dayLabel(g.d)}</h2>
           ${g.items.map(function (e) {
             return html`<article key=${e.id} class="card">
-              <div class="card-head">${timeRange(e)}</div>
+              <div class="card-head"><span>${timeRange(e)}</span>${responseLabel(e) ? html`<span class="response">${responseLabel(e)}</span>` : null}</div>
               <${Lines} />
               <button class="ev-open" type="button" onClick=${function () { setSelId(e.id); setDetailsOpen(false); go('detail'); }}>
                 <span class="text-heading">${e.title}</span>
@@ -291,9 +313,12 @@
         <header class="cover safe-top" style=${{ padding: 'var(--sds-size-space-600) var(--sds-size-space-200) var(--sds-size-space-400) var(--sds-size-space-400)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--sds-size-space-200)' }}>
           <div class="tape-lockup">
             <span class="tape-tagline">From Facebook</span>
-            <h1 class="text-title-page" style=${{ margin: 0 }}>My events</h1>
+            <h1 class="text-title-page" style=${{ margin: 0 }}>GigsGigsGigs</h1>
           </div>
-          <${SDS.IconButton} variant="subtle" aria-label="Settings" onPress=${function () { setEditing(false); go('settings'); }}><${I.IconSettings} size="24" /></${SDS.IconButton}>
+          <div class="head-actions">
+            ${hasAddress ? html`<${SDS.IconButton} variant="subtle" aria-label=${busy ? 'Refreshing events' : 'Refresh events'} isDisabled=${busy} onPress=${function () { refresh(); }}><${I.IconRefreshCw} size="24" /></${SDS.IconButton}>` : null}
+            <${SDS.IconButton} variant="subtle" aria-label="Settings" onPress=${function () { setEditing(false); go('settings'); }}><${I.IconSettings} size="24" /></${SDS.IconButton}>
+          </div>
         </header>
         <${Lines} />
         <div class="stack" aria-busy=${status === 'loading' ? 'true' : 'false'} style=${{ padding: 'var(--sds-size-space-400) var(--sds-size-space-400) var(--sds-size-space-800)', gap: 'var(--sds-size-space-600)' }}>

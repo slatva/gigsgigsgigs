@@ -1,4 +1,4 @@
-// Helper for the "My Facebook events" app.
+// Helper for the GigsGigsGigs app.
 // Fetches the owner's Facebook upcoming-events calendar feed when the app asks,
 // converts it to JSON and returns it. Stores nothing and logs nothing.
 //
@@ -134,12 +134,37 @@ function parseEvents(ics) {
     if (!ev) continue;
     const colon = line.indexOf(':');
     if (colon < 0) continue;
-    const [name, ...params] = line.slice(0, colon).split(';');
+    const [name, ...params] = splitParams(line.slice(0, colon));
     ev[name.toUpperCase()] = { value: line.slice(colon + 1), params };
   }
   return events
     .filter((e) => e.start)
     .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+// Splits NAME;PARAM=a;PARAM="b;c" at the semicolons that are outside quotes.
+function splitParams(s) {
+  const out = [];
+  let cur = '', quoted = false;
+  for (const ch of s) {
+    if (ch === '"') quoted = !quoted;
+    if (ch === ';' && !quoted) { out.push(cur); cur = ''; } else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+function param(prop, key) {
+  if (!prop) return '';
+  const hit = prop.params.find((p) => p.toUpperCase().startsWith(key + '='));
+  return hit ? hit.slice(key.length + 1).replace(/^"|"$/g, '') : '';
+}
+
+// Your response to the event: PARTSTAT as its own line, or as a parameter of ATTENDEE.
+const RESPONSES = { ACCEPTED: 'going', TENTATIVE: 'interested', 'NEEDS-ACTION': 'invited', DECLINED: 'declined' };
+function response(raw) {
+  const v = (raw.PARTSTAT ? raw.PARTSTAT.value : param(raw.ATTENDEE, 'PARTSTAT')).trim().toUpperCase();
+  return RESPONSES[v] || '';
 }
 
 function toEvent(raw) {
@@ -155,6 +180,9 @@ function toEvent(raw) {
     place: text('LOCATION'),
     details: text('DESCRIPTION'),
     url: safeFacebookLink(text('URL')),
+    response: response(raw),
+    // Only the organiser's name, never their address.
+    organizer: unescapeText(param(raw.ORGANIZER, 'CN')),
   };
 }
 
