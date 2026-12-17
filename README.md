@@ -1,4 +1,4 @@
-# My events
+# GigsGigsGigs
 
 A home-screen web app that lists the Facebook events you're going to or interested in.
 

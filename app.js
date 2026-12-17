@@ -313,7 +313,7 @@
         <header class="cover safe-top" style=${{ padding: 'var(--sds-size-space-600) var(--sds-size-space-200) var(--sds-size-space-400) var(--sds-size-space-400)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--sds-size-space-200)' }}>
           <div class="tape-lockup">
             <span class="tape-tagline">From Facebook</span>
-            <h1 class="text-title-page" style=${{ margin: 0 }}>GigsGigsGigs</h1>
+            <h1 class="text-title-page app-title" style=${{ margin: 0 }}>GigsGigsGigs</h1>
           </div>
           <div class="head-actions">
             ${hasAddress ? html`<${SDS.IconButton} variant="subtle" aria-label=${busy ? 'Refreshing events' : 'Refresh events'} isDisabled=${busy} onPress=${function () { refresh(); }}><${I.IconRefreshCw} size="24" /></${SDS.IconButton}>` : null}
@@ -329,6 +329,7 @@
     }
 
     return html`<div class="app">
+      <div class="statusbar" aria-hidden="true"></div>
       ${body}
       <div class="toast" role="status" aria-live="polite">${toast ? html`<div><span class="text-body-strong">${toast}</span></div>` : null}</div>
     </div>`;

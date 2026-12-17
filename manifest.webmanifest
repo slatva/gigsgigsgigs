@@ -1,13 +1,13 @@
 {
-  "name": "My events",
-  "short_name": "My events",
+  "name": "GigsGigsGigs",
+  "short_name": "GigsGigsGigs",
   "description": "The Facebook events you're going to or interested in.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f6f3ec",
-  "theme_color": "#b5500f",
+  "theme_color": "#141414",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }

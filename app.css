@@ -1,9 +1,10 @@
-html,body{margin:0;height:100%;background:var(--sds-color-background-default-default)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sds-color-background-default-default)}
 body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 a{color:var(--sds-color-text-default-default)}
 .app{position:fixed;top:0;right:0;bottom:0;left:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--sds-color-background-default-default);color:var(--sds-color-text-default-default);font-family:var(--sds-typography-family-sans);overflow:hidden}
 .scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
-.safe-top{padding-top:calc(var(--sds-size-space-600) + env(safe-area-inset-top))!important}
+/* A black strip under the phone's status bar, like the top of a cassette shell, so the clock stays readable and content never scrolls under it. */
+.statusbar{flex-shrink:0;height:env(safe-area-inset-top);background:#141414}
 .stack{display:flex;flex-direction:column}
 .muted{color:var(--sds-color-text-default-secondary)}
 
@@ -44,3 +45,6 @@ a{color:var(--sds-color-text-default-default)}
 @media (prefers-color-scheme:dark){.tape-system .scroll{background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1.3px)}}
 .card-head .response{text-transform:uppercase}
 .tagline-row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 var(--sds-size-space-300)}
+/* The name is one long word, so it can't wrap. Keep it within the screen at large Text Size settings. */
+.cover .tape-lockup{min-width:0}
+.app-title{font-size:min(2rem,10vw)!important;white-space:nowrap}
