@@ -181,7 +181,6 @@
               <h1 class="text-title-page" style=${{ margin: 0 }}>${sel.title}</h1>
             </div>
           </header>
-          <${Lines} />
           <div class="stack" style=${{ padding: 'var(--sds-size-space-400) var(--sds-size-space-400) var(--sds-size-space-800)', gap: 'var(--sds-size-space-600)' }}>
             <dl class="stack" style=${{ margin: 0, gap: 'var(--sds-size-space-400)' }}>
               <div class="stack" style=${{ gap: '2px' }}>
@@ -328,7 +327,6 @@
           ${g.items.map(function (e) {
             return html`<article key=${e.id} class="card">
               <div class="card-head"><span>${timeRange(e)}</span>${responseLabel(e) ? html`<span class="response">${responseLabel(e)}</span>` : null}</div>
-              <${Lines} />
               <button class="ev-open" type="button" onClick=${function () { setSelId(e.id); setDetailsOpen(false); go('detail'); }}>
                 <span class="text-heading">${e.title}</span>
                 ${e.place ? html`<span class="text-body-small muted">${e.place}</span>` : null}
@@ -349,7 +347,6 @@
             <${SDS.IconButton} variant="subtle" aria-label="Settings" onPress=${function () { setEditing(false); go('settings'); }}><${I.IconSettings} size="24" /></${SDS.IconButton}>
           </div>
         </header>
-        <${Lines} />
         <div class="stack" aria-busy=${status === 'loading' ? 'true' : 'false'} style=${{ padding: 'var(--sds-size-space-400) var(--sds-size-space-400) var(--sds-size-space-800)', gap: 'var(--sds-size-space-600)' }}>
           ${notice}
           ${content}
