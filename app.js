@@ -329,7 +329,7 @@
     }
 
     return html`<div class="app">
-      <div class="statusbar" aria-hidden="true"></div>
+      <div class=${screen === 'settings' ? 'statusbar on-page' : 'statusbar'} aria-hidden="true"></div>
       ${body}
       <div class="toast" role="status" aria-live="polite">${toast ? html`<div><span class="text-body-strong">${toast}</span></div>` : null}</div>
     </div>`;

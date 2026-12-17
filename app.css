@@ -1,11 +1,13 @@
-html,body{margin:0;height:100%;overflow:hidden;background:var(--sds-color-background-default-default)}
+html,body{margin:0;height:100%;height:var(--app-h,100%);overflow:hidden;overscroll-behavior:none;background:var(--sds-color-background-default-default)}
+#root{height:100%}
 body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 a{color:var(--sds-color-text-default-default)}
-/* On some iPhones with iOS 26, a home-screen app is told the screen is shorter than it is, and that the status bar takes no space. app.js measures the real screen and sets --app-h and --sb-fix. */
-.app{position:fixed;top:0;right:0;left:0;height:100vh;height:var(--app-h,100lvh);max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--sds-color-background-default-default);color:var(--sds-color-text-default-default);font-family:var(--sds-typography-family-sans);overflow:hidden}
+/* On some iPhones with iOS 26, a home-screen app is told the screen is shorter than it is, and that the status bar takes no space. app.js measures the real screen and sets --app-h and --sb-fix. The app is laid out in the normal flow, not position:fixed, so taps land where they look. */
+.app{position:relative;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--sds-color-background-default-default);color:var(--sds-color-text-default-default);font-family:var(--sds-typography-family-sans);overflow:hidden}
 .scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:max(env(safe-area-inset-bottom),var(--home-fix,0px))}
-/* A black strip under the phone's status bar, like the top of a cassette shell, so the clock stays readable and content never scrolls under it. */
-.statusbar{flex-shrink:0;height:max(env(safe-area-inset-top),var(--sb-fix,0px));background:#141414}
+/* A strip under the phone's status bar, in the colour of the header below it, so content never scrolls under the clock and iOS's own top fade blends in. */
+.statusbar{flex-shrink:0;height:max(env(safe-area-inset-top),var(--sb-fix,0px));background:var(--sds-color-line-gold-panel)}
+.statusbar.on-page{background:var(--sds-color-background-default-default)}
 .stack{display:flex;flex-direction:column}
 .muted{color:var(--sds-color-text-default-secondary)}
 
