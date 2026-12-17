@@ -130,7 +130,7 @@
     function startEdit() { setEditing(true); setDraft(''); setAddrError(''); go('settings'); }
     function saveAddress(ev) {
       ev.preventDefault();
-      var v = draft.trim();
+      var v = draft.trim().replace(/^webcal:\/\//i, 'https://'); // Facebook often gives webcal:// links
       if (!v) { setAddrError('Paste the feed address.'); return; }
       if (!FEED_RE.test(v)) { setAddrError("This isn't a Facebook calendar address. Those start with facebook.com/events/ical."); return; }
       store('fbev.feedUrl', v); store('fbev.cache', null);
