@@ -399,11 +399,24 @@
       </div>`;
 
       var content;
-      if (!hasAddress) content = html`<div class="stack" style=${{ alignItems: 'flex-start', gap: 'var(--sds-size-space-400)', paddingTop: 'var(--sds-size-space-400)' }}>
-        <h2 class="text-heading" style=${{ margin: 0 }}>Connect your Facebook events</h2>
-        <p class="text-body-base" style=${{ margin: 0 }}>Paste the address of your Facebook events calendar. The events you're going to or interested in then show up here.</p>
-        <p class="text-body-small muted" style=${{ margin: 0 }}>The address and your events are saved only on this phone.</p>
-        <${SDS.Button} variant="primary" onPress=${startEdit}>Add feed address</${SDS.Button}>
+      // First run (onboarding): the steps and the address field are right here, no trip to Settings.
+      if (!hasAddress) content = html`<div class="stack" style=${{ gap: 'var(--sds-size-space-600)', paddingTop: 'var(--sds-size-space-400)' }}>
+        <div class="stack" style=${{ gap: 'var(--sds-size-space-200)' }}>
+          <h2 class="text-heading" style=${{ margin: 0 }}>Connect your Facebook events</h2>
+          <p class="text-body-base" style=${{ margin: 0 }}>See the events you're going to or interested in. It takes three steps.</p>
+        </div>
+        <ol class="text-body-base setup-steps">
+          <li>On a computer, open <a class="detail-link" href="https://www.facebook.com/events/calendar" target="_blank" rel="noopener noreferrer">facebook.com/events/calendar</a>.</li>
+          <li>Right-click Add to calendar and copy the link.</li>
+          <li>Send the link to yourself privately and paste it below.</li>
+        </ol>
+        <form class="stack addr-form" noValidate onSubmit=${saveAddress} style=${{ alignItems: 'flex-start', gap: 'var(--sds-size-space-300)' }}>
+          <${SDS.InputField} label="Feed address" type="url" inputMode="url" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck=${false}
+            placeholder="https://www.facebook.com/events/ical/upcoming/…" value=${draft} onChange=${function (v) { setDraft(v); setAddrError(''); }}
+            isInvalid=${!!addrError} errorMessage=${addrError} style=${{ alignSelf: 'stretch' }} />
+          <${SDS.Button} variant="primary" type="submit">Show my events</${SDS.Button}>
+        </form>
+        <p class="text-body-small muted" style=${{ margin: 0 }}>The address works like a password. It's saved only on this phone.</p>
       </div>`;
       else if (status === 'loading' && !cache) content = html`<div class="stack" style=${{ gap: 'var(--sds-size-space-300)' }}>
         <p class="text-body-base" role="status" style=${{ margin: 0 }}>Loading your events…</p>
