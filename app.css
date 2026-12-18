@@ -81,7 +81,7 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
   --sds-color-icon-brand-default:var(--gg-primary);
   --sds-color-text-brand-default:var(--gg-primary);
   --sds-color-background-brand-default:var(--gg-primary);
-  --sds-color-background-brand-hover:var(--gg-secondary);--sds-color-background-disabled-default:var(--gg-surface);--sds-color-border-disabled-default:var(--gg-stroke);--sds-color-text-disabled-default:var(--gg-secondary);--sds-color-text-disabled-on-disabled:var(--gg-secondary);--sds-color-icon-disabled-default:var(--gg-secondary);--sds-color-icon-disabled-on-disabled:var(--gg-secondary);--sds-color-background-default-default-hover:var(--gg-surface);--sds-color-background-default-secondary-hover:var(--gg-surface);--sds-color-background-default-tertiary-hover:var(--gg-surface);
+  --sds-typography-body-size-medium:1.0588rem;--sds-typography-body-size-small:.9412rem;--sds-color-background-brand-hover:var(--gg-secondary);--sds-color-background-disabled-default:var(--gg-surface);--sds-color-border-disabled-default:var(--gg-stroke);--sds-color-text-disabled-default:var(--gg-secondary);--sds-color-text-disabled-on-disabled:var(--gg-secondary);--sds-color-icon-disabled-default:var(--gg-secondary);--sds-color-icon-disabled-on-disabled:var(--gg-secondary);--sds-color-background-default-default-hover:var(--gg-surface);--sds-color-background-default-secondary-hover:var(--gg-surface);--sds-color-background-default-tertiary-hover:var(--gg-surface);
   --sds-color-border-brand-default:var(--gg-primary);
   --sds-color-text-brand-on-brand:var(--gg-container);
   --sds-color-icon-default-default:var(--gg-primary);
