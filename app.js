@@ -172,8 +172,8 @@
           if (dx < 0) goNext(); else go('list');
         };
         body = html`<div class="scroll" ref=${scrollRef} onTouchStart=${onTouchStart} onTouchEnd=${onTouchEnd}>
-          <header class="cover safe-top" style=${{ padding: 'var(--sds-size-space-300) var(--sds-size-space-400) var(--sds-size-space-600)', display: 'flex', flexDirection: 'column', gap: 'var(--sds-size-space-400)' }}>
-            <div style=${{ alignSelf: 'flex-start', marginLeft: 'calc(-1 * var(--sds-size-space-200))' }}>
+          <header class="cover safe-top" style=${{ padding: 'var(--sds-size-space-300) var(--sds-size-space-400) var(--sds-size-space-600)', display: 'flex', flexDirection: 'column', gap: '40px' }}>
+            <div class="back-btn">
               <${SDS.IconButton} variant="subtle" aria-label="Back to events" onPress=${function () { go('list'); }}><${I.IconArrowLeft} size="24" /></${SDS.IconButton}>
             </div>
             <div class="tape-lockup">
@@ -199,11 +199,11 @@
                 <dt class="tape-label muted">Details</dt>
                 <dd class="text-body-base" style=${{ margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                   <span id="ev-details" class=${long && !detailsOpen ? 'clamp' : ''} style=${{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>${sel.details}</span>
-                  ${long ? html`<span style=${{ marginLeft: 'calc(-1 * var(--sds-size-space-200))' }}><${SDS.Button} variant="subtle" size="small" aria-expanded=${detailsOpen} aria-controls="ev-details" onPress=${function () { setDetailsOpen(!detailsOpen); }}>${detailsOpen ? 'Show less' : 'Show more'}</${SDS.Button}></span>` : null}
+                  ${long ? html`<button class="link-btn" type="button" aria-expanded=${detailsOpen} aria-controls="ev-details" onClick=${function () { setDetailsOpen(!detailsOpen); }}>${detailsOpen ? 'Show less' : 'Show more'}</button>` : null}
                 </dd>
               </div>` : null}
             </dl>
-            ${sel.url ? html`<div style=${{ paddingTop: 'var(--sds-size-space-300)', boxShadow: 'inset 0 1px 0 var(--sds-color-border-default-default)' }}>
+            ${sel.url ? html`<div>
               <${SDS.Button} variant="neutral" onPress=${function () { window.open(sel.url, '_blank', 'noopener'); }}><${I.IconExternalLink} size="20" />Open in Facebook</${SDS.Button}>
             </div>` : null}
             ${prevEv || nextEv ? html`<nav class="ev-nav" aria-label="Other events">
@@ -228,7 +228,7 @@
       };
       body = html`<div class="scroll" ref=${scrollRef} onTouchStart=${setStart} onTouchEnd=${setEnd}>
         <header class="safe-top stack" style=${{ padding: 'var(--sds-size-space-300) var(--sds-size-space-400) var(--sds-size-space-400)', gap: 'var(--sds-size-space-300)' }}>
-          <div style=${{ alignSelf: 'flex-start', marginLeft: 'calc(-1 * var(--sds-size-space-200))' }}>
+          <div class="back-btn">
             <${SDS.IconButton} variant="subtle" aria-label="Back to events" onPress=${function () { go('list'); }}><${I.IconArrowLeft} size="24" /></${SDS.IconButton}>
           </div>
           <h1 class="text-title-page" style=${{ margin: 0 }}>Settings</h1>
@@ -322,8 +322,8 @@
         <p class="text-body-base" style=${{ margin: 0 }}>Events you mark as Going or Interested on Facebook show up here.</p>
       </div>`;
       else content = groups.map(function (g) {
-        return html`<section key=${g.k} class="stack" style=${{ gap: 'var(--sds-size-space-200)' }}>
-          <h2 class="tape-label" style=${{ margin: 0 }}>${dayLabel(g.d)}</h2>
+        return html`<section key=${g.k} class="stack day" style=${{ gap: 'var(--sds-size-space-600)' }}>
+          <h2 class="tape-label day-label">${dayLabel(g.d)}</h2>
           ${g.items.map(function (e) {
             return html`<article key=${e.id} class="card">
               <div class="card-head"><span>${timeRange(e)}</span>${responseLabel(e) ? html`<span class="response">${responseLabel(e)}</span>` : null}</div>
@@ -339,7 +339,6 @@
       body = html`<div class="scroll" ref=${scrollRef}>
         <header class="cover safe-top" style=${{ padding: 'var(--sds-size-space-600) var(--sds-size-space-200) var(--sds-size-space-400) var(--sds-size-space-400)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--sds-size-space-200)' }}>
           <div class="tape-lockup">
-            <span class="tape-tagline">From Facebook</span>
             <h1 class="text-title-page app-title" style=${{ margin: 0 }}>GigsGigsGigs</h1>
           </div>
           <div class="head-actions">
@@ -347,9 +346,9 @@
             <${SDS.IconButton} variant="subtle" aria-label="Settings" onPress=${function () { setEditing(false); go('settings'); }}><${I.IconSettings} size="24" /></${SDS.IconButton}>
           </div>
         </header>
-        <div class="stack" aria-busy=${status === 'loading' ? 'true' : 'false'} style=${{ padding: 'var(--sds-size-space-400) var(--sds-size-space-400) var(--sds-size-space-800)', gap: 'var(--sds-size-space-600)' }}>
-          ${notice}
-          ${content}
+        <div class="stack events" aria-busy=${status === 'loading' ? 'true' : 'false'} style=${{ padding: 'var(--sds-size-space-600) 0 var(--sds-size-space-800)', gap: 'var(--sds-size-space-600)' }}>
+          ${notice ? html`<div class="inset">${notice}</div>` : null}
+          ${Array.isArray(content) ? content : html`<div class="inset">${content}</div>`}
         </div>
       </div>`;
     }
@@ -360,7 +359,7 @@
     var anim = screen === 'list' ? '' : dirRef.current < 0 ? ' enter-back' : ' enter-fwd';
     return html`<div class="app">
       <div class=${screen === 'settings' ? 'statusbar on-page' : 'statusbar'} aria-hidden="true"></div>
-      <div key=${pageKey} class=${'page' + anim}>${body}</div>
+      <div key=${pageKey} class=${'page page-' + screen + anim}>${body}</div>
       <div class="toast" role="status" aria-live="polite">${toast ? html`<div><span class="text-body-strong">${toast}</span></div>` : null}</div>
     </div>`;
   }
