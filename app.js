@@ -83,6 +83,22 @@
 
   function Lines() { return html`<div class="lines" aria-hidden="true"><i></i><i></i><i></i></div>`; }
 
+  // The app name always fits its line: it grows or shrinks with the screen width, keeping a clear gap
+  // before the icons. It ignores the phone's text size, so it never runs into the icons.
+  var TITLE_GAP = 16, TITLE_MAX = 48;
+  function fitTitle() {
+    var t = document.querySelector('.app-title');
+    if (!t || !t.parentElement) return;
+    var room = t.parentElement.clientWidth - TITLE_GAP;
+    if (room <= 0) return;
+    t.style.setProperty('font-size', '100px', 'important');
+    var size = Math.min(TITLE_MAX, Math.floor(100 * room / t.scrollWidth * 10) / 10);
+    t.style.setProperty('font-size', size + 'px', 'important');
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitTitle);
+  window.addEventListener('resize', fitTitle);
+
   // Appearance: 'light', 'dark' or 'auto' (follows the phone). Saved on this phone.
   var THEME_CLASS = { light: 'tape-light', dark: 'tape-dark', auto: 'tape-system' };
   var BAR = { light: '#ffffff', dark: '#1e1e1e' };
@@ -147,6 +163,7 @@
     }, [feedUrl]);
 
     useEffect(function () { if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [screen, selId]);
+    useEffect(fitTitle);
 
     function go(name) { dirRef.current = name === 'list' ? -1 : 1; setScreen(name); setToast(null); }
     function startEdit() { setEditing(true); setDraft(''); setAddrError(''); go('settings'); }
@@ -365,8 +382,8 @@
       });
 
       body = html`<div class="scroll" ref=${scrollRef}>
-        <header class="cover safe-top" style=${{ padding: 'var(--sds-size-space-600) var(--sds-size-space-200) var(--sds-size-space-400) var(--sds-size-space-400)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--sds-size-space-200)' }}>
-          <div class="tape-lockup">
+        <header class="cover safe-top" style=${{ padding: 'var(--sds-size-space-600) var(--sds-size-space-200) var(--sds-size-space-400) var(--sds-size-space-400)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sds-size-space-200)' }}>
+          <div class="tape-lockup title-room">
             <h1 class="text-title-page app-title" style=${{ margin: 0 }}>GigsGigsGigs</h1>
           </div>
           <div class="head-actions">

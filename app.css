@@ -45,7 +45,8 @@ a{color:var(--sds-color-text-default-default)}
 .tagline-row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 var(--sds-size-space-300)}
 /* The name is one long word, so it can't wrap. Keep it within the screen at large Text Size settings. */
 .cover .tape-lockup{min-width:0}
-.app-title{font-size:min(2rem,10vw)!important;white-space:nowrap}
+.app-title{font-size:min(2rem,10vw)!important;white-space:nowrap;line-height:1.2!important}
+.title-room{flex:1;min-width:0}
 .ev-nav{display:flex;justify-content:space-between;gap:var(--sds-size-space-200);margin:0 calc(-1 * var(--sds-size-space-300))}
 /* iOS 26 lays a fade over the status bar area and picks a light or dark fade from the colour beneath, so the strip stays the plain header colour. Where the fade is drawn (html.ios-top-fix), the strip runs 14px past the status bar, so scrolled text never passes under the fade's lower edge. */
 html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fix,0px)) + 14px)}
