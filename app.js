@@ -101,7 +101,7 @@
 
   // Appearance: 'light', 'dark' or 'auto' (follows the phone). Saved on this phone.
   var THEME_CLASS = { light: 'tape-light', dark: 'tape-dark', auto: 'tape-system' };
-  var BAR = { light: '#ffffff', dark: '#1e1e1e' };
+  var BAR = { light: '#ffffff', dark: '#242424' };
   function applyTheme(t) {
     var el = document.documentElement;
     el.classList.remove('tape-light', 'tape-dark', 'tape-system');
@@ -240,7 +240,7 @@
         };
         body = html`<div class="scroll" ref=${scrollRef} onScroll=${markScrolled} onTouchStart=${onTouchStart} onTouchEnd=${onTouchEnd}>
           ${backFloat}
-          <header class="cover safe-top" style=${{ padding: 'calc(var(--sds-size-space-300) + 44px + 40px) var(--sds-size-space-400) var(--sds-size-space-600)', display: 'flex', flexDirection: 'column', gap: '40px' }}>
+          <header class="cover safe-top" style=${{ padding: '40px var(--sds-size-space-400) var(--sds-size-space-600)', display: 'flex', flexDirection: 'column', gap: '40px' }}>
             <div class="tape-lockup">
               <span class="tagline-row"><span class="tape-tagline">${shortDate(sel.startD) + (sel.allDay ? '' : ' · ' + hm(sel.startD))}</span>${responseLabel(sel) ? html`<span class="tape-tagline">${responseLabel(sel)}</span>` : null}</span>
               <h1 class="text-title-page" style=${{ margin: 0 }}>${sel.title}</h1>
@@ -293,7 +293,7 @@
       };
       body = html`<div class="scroll" ref=${scrollRef} onScroll=${markScrolled} onTouchStart=${setStart} onTouchEnd=${setEnd}>
         ${backFloat}
-        <header class="safe-top stack" style=${{ padding: 'calc(var(--sds-size-space-300) + 44px + var(--sds-size-space-300)) var(--sds-size-space-400) var(--sds-size-space-400)', gap: 'var(--sds-size-space-300)' }}>
+        <header class="safe-top stack" style=${{ padding: '40px var(--sds-size-space-400) var(--sds-size-space-400)', gap: 'var(--sds-size-space-300)' }}>
           <h1 class="text-title-page" style=${{ margin: 0 }}>Settings</h1>
         </header>
         <div class="stack" style=${{ padding: '0 var(--sds-size-space-400) var(--sds-size-space-800)', gap: 'var(--sds-size-space-800)' }}>

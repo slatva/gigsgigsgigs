@@ -81,7 +81,7 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
   --sds-color-icon-brand-default:var(--gg-primary);
   --sds-color-text-brand-default:var(--gg-primary);
   --sds-color-background-brand-default:var(--gg-primary);
-  --sds-color-background-brand-hover:var(--gg-secondary);--sds-color-background-default-default-hover:var(--gg-surface);--sds-color-background-default-secondary-hover:var(--gg-surface);--sds-color-background-default-tertiary-hover:var(--gg-surface);
+  --sds-color-background-brand-hover:var(--gg-secondary);--sds-color-background-disabled-default:var(--gg-surface);--sds-color-border-disabled-default:var(--gg-stroke);--sds-color-text-disabled-default:var(--gg-secondary);--sds-color-text-disabled-on-disabled:var(--gg-secondary);--sds-color-icon-disabled-default:var(--gg-secondary);--sds-color-icon-disabled-on-disabled:var(--gg-secondary);--sds-color-background-default-default-hover:var(--gg-surface);--sds-color-background-default-secondary-hover:var(--gg-surface);--sds-color-background-default-tertiary-hover:var(--gg-surface);
   --sds-color-border-brand-default:var(--gg-primary);
   --sds-color-text-brand-on-brand:var(--gg-container);
   --sds-color-icon-default-default:var(--gg-primary);
@@ -89,7 +89,7 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
 /* Dark: when Settings > Appearance is Dark (html.tape-dark), or Auto (html.tape-system) and the phone is in dark mode. */
 :root.tape-dark:root{
   --gg-surface:#121212;
-  --gg-container:#1e1e1e;
+  --gg-container:#242424;
   --gg-primary:#f0f0f0;
   --gg-secondary:#a8a8a8;
   --gg-tertiary:#a8a8a8;
@@ -97,7 +97,7 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
 }
 @media (prefers-color-scheme:dark){:root.tape-system:root{
   --gg-surface:#121212;
-  --gg-container:#1e1e1e;
+  --gg-container:#242424;
   --gg-primary:#f0f0f0;
   --gg-secondary:#a8a8a8;
   --gg-tertiary:#a8a8a8;
@@ -119,7 +119,7 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
 .card-head{letter-spacing:0}
 .section-head{color:var(--gg-secondary)}
 /* The back button floats at the top of the event page and Settings while the page scrolls under it. */
-.back-float{position:sticky;top:0;z-index:3;height:0;overflow:visible;pointer-events:none}
+.back-float{position:sticky;top:0;z-index:3;pointer-events:none}
 .back-float .back-btn{display:inline-block;margin:var(--sds-size-space-300) var(--sds-size-space-400) 0;pointer-events:auto}
 .scrolled .back-float button{box-shadow:0 0 0 1px var(--gg-stroke)}
 .back-btn{align-self:flex-start}
