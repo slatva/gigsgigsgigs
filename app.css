@@ -85,7 +85,16 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
   --sds-color-text-brand-on-brand:var(--gg-container);
   --sds-color-icon-default-default:var(--gg-primary);
 }
-@media (prefers-color-scheme:dark){:root:root{
+/* Dark: when Settings > Appearance is Dark (html.tape-dark), or Auto (html.tape-system) and the phone is in dark mode. */
+:root.tape-dark:root{
+  --gg-surface:#121212;
+  --gg-container:#1e1e1e;
+  --gg-primary:#f0f0f0;
+  --gg-secondary:#a8a8a8;
+  --gg-tertiary:#a8a8a8;
+  --gg-stroke:#6e6e6e;
+}
+@media (prefers-color-scheme:dark){:root.tape-system:root{
   --gg-surface:#121212;
   --gg-container:#1e1e1e;
   --gg-primary:#f0f0f0;
@@ -101,7 +110,8 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
 .text-heading{letter-spacing:-0.03em;line-height:1.2}
 .text-body-small{letter-spacing:-0.02em;line-height:1.4}
 .tape-label{font-weight:500;font-size:0.8235rem;letter-spacing:0.02em;color:var(--gg-secondary)}
-.day-label{margin:0;padding:0 var(--sds-size-space-400);text-align:center;color:var(--gg-tertiary)}
+/* The day heading stays at the top while its events scroll under it; the next day's heading pushes it out. The negative margin keeps the spacing as it was. */
+.day-label{position:sticky;top:0;z-index:1;margin:calc(-1 * var(--sds-size-space-300)) 0 0;padding:var(--sds-size-space-300) var(--sds-size-space-400);background:var(--gg-surface);text-align:center;color:var(--gg-tertiary)}
 .tagline-row .tape-tagline{color:var(--gg-secondary);letter-spacing:0}
 .card-head{letter-spacing:0}
 .section-head{color:var(--gg-secondary)}
@@ -111,3 +121,12 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
 .link-btn:focus-visible{outline:2px solid var(--sds-color-border-focus);outline-offset:2px}
 .button-variant-neutral{box-shadow:inset 0 0 0 1px var(--gg-stroke)!important}
 .page-list .skel{background:var(--gg-container)}
+
+/* Appearance: segmented control built from native radio buttons */
+.segmented{display:flex;margin:0;padding:2px;border:0;min-width:0;background:var(--gg-surface);border-radius:var(--sds-size-radius-200)}
+.segmented legend{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.seg{flex:1;position:relative;min-width:0}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 var(--sds-size-space-200);border-radius:var(--sds-size-radius-200);color:var(--gg-primary);text-align:center}
+.seg input:checked+span{background:var(--gg-primary);color:var(--gg-container);font-weight:600}
+.seg input:focus-visible+span{outline:2px solid var(--gg-primary);outline-offset:2px}

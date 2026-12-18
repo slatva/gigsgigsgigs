@@ -31,7 +31,8 @@
     var n = daysBetween(new Date(), d);
     return (n === 0 ? 'Today · ' : n === 1 ? 'Tomorrow · ' : '') + longDate(d);
   }
-  function timeRange(e) {
+  // noDay: leave out the end day of an event that ends after midnight (list cards).
+  function timeRange(e, noDay) {
     if (e.allDay) {
       var last = new Date(e.endD.getTime() - 1); // iCal all-day end is exclusive
       return daysBetween(e.startD, last) > 0 ? 'All day, until ' + shortDate(last) : 'All day';
@@ -39,7 +40,7 @@
     var span = daysBetween(e.startD, e.endD);
     if (e.endD <= e.startD) return hm(e.startD);
     if (span === 0) return hm(e.startD) + '–' + hm(e.endD);
-    if (span === 1) return hm(e.startD) + '–' + hm(e.endD) + ' (' + DAYS[e.endD.getDay()] + ')';
+    if (span === 1) return hm(e.startD) + '–' + hm(e.endD) + (noDay ? '' : ' (' + DAYS[e.endD.getDay()] + ')');
     return hm(e.startD) + ' – ' + shortDate(e.endD) + ' ' + hm(e.endD);
   }
   function updatedText(iso) {
@@ -82,9 +83,26 @@
 
   function Lines() { return html`<div class="lines" aria-hidden="true"><i></i><i></i><i></i></div>`; }
 
+  // Appearance: 'light', 'dark' or 'auto' (follows the phone). Saved on this phone.
+  var THEME_CLASS = { light: 'tape-light', dark: 'tape-dark', auto: 'tape-system' };
+  var BAR = { light: '#ffffff', dark: '#1e1e1e' };
+  function applyTheme(t) {
+    var el = document.documentElement;
+    el.classList.remove('tape-light', 'tape-dark', 'tape-system');
+    el.classList.add(THEME_CLASS[t] || 'tape-system');
+    // The status bar colour: both tags show the chosen colour, or follow the phone on Auto.
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+      var own = /dark/.test(m.media) ? BAR.dark : BAR.light;
+      m.content = t === 'light' || t === 'dark' ? BAR[t] : own;
+    });
+  }
+  applyTheme(load('fbev.theme', 'auto'));
+
   function App() {
     var _feed = useState(load('fbev.feedUrl', null)), feedUrl = _feed[0], setFeedUrl = _feed[1];
     var _cache = useState(load('fbev.cache', null)), cache = _cache[0], setCache = _cache[1];
+    var _theme = useState(load('fbev.theme', 'auto')), theme = _theme[0], setTheme = _theme[1];
+    function chooseTheme(t) { setTheme(t); store('fbev.theme', t === 'auto' ? null : t); applyTheme(t); }
     // status: ok | loading | error | rejected
     var _status = useState('ok'), status = _status[0], setStatus = _status[1];
     var _busy = useState(false), busy = _busy[0], setBusy = _busy[1];
@@ -275,6 +293,16 @@
             <p class="text-body-small muted" style=${{ margin: 0 }}>The list updates when you open the app if it's more than an hour old.</p>
             <div><${SDS.Button} variant="neutral" isDisabled=${busy} onPress=${function () { refresh(); }}><${I.IconRefreshCw} size="20" />${busy ? 'Refreshing…' : 'Refresh now'}</${SDS.Button}></div>
           </section>` : null}
+          <section class="stack" aria-labelledby="h-look" style=${{ gap: 'var(--sds-size-space-300)' }}>
+            <h2 id="h-look" class="tape-label section-head">Appearance</h2>
+            <fieldset class="segmented">
+              <legend>Theme</legend>
+              ${[['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']].map(function (o) {
+                return html`<label key=${o[0]} class="seg"><input type="radio" name="theme" value=${o[0]} checked=${theme === o[0]} onChange=${function () { chooseTheme(o[0]); }} /><span>${o[1]}</span></label>`;
+              })}
+            </fieldset>
+            <p class="text-body-small muted" style=${{ margin: 0 }}>Auto follows your phone's setting.</p>
+          </section>
           <section class="stack" aria-labelledby="h-priv" style=${{ gap: 'var(--sds-size-space-300)' }}>
             <h2 id="h-priv" class="tape-label section-head">Privacy</h2>
             <p class="text-body-base" style=${{ margin: 0 }}>Your feed address and your events are saved only on this phone. Nothing is saved anywhere else.</p>
@@ -322,11 +350,11 @@
         <p class="text-body-base" style=${{ margin: 0 }}>Events you mark as Going or Interested on Facebook show up here.</p>
       </div>`;
       else content = groups.map(function (g) {
-        return html`<section key=${g.k} class="stack day" style=${{ gap: 'var(--sds-size-space-600)' }}>
+        return html`<section key=${g.k} class="stack day" style=${{ gap: 'var(--sds-size-space-300)' }}>
           <h2 class="tape-label day-label">${dayLabel(g.d)}</h2>
           ${g.items.map(function (e) {
             return html`<article key=${e.id} class="card">
-              <div class="card-head"><span>${timeRange(e)}</span>${responseLabel(e) ? html`<span class="response">${responseLabel(e)}</span>` : null}</div>
+              <div class="card-head"><span>${timeRange(e, true)}</span>${responseLabel(e) ? html`<span class="response">${responseLabel(e)}</span>` : null}</div>
               <button class="ev-open" type="button" onClick=${function () { setSelId(e.id); setDetailsOpen(false); go('detail'); }}>
                 <span class="text-heading">${e.title}</span>
                 ${e.place ? html`<span class="text-body-small muted">${e.place}</span>` : null}
