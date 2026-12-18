@@ -103,7 +103,9 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
   --gg-tertiary:#a8a8a8;
   --gg-stroke:#6e6e6e;
 }}
-.page-list .scroll{background:var(--gg-surface)}
+/* List background: a fine dot grid from the Figma design (2px dots every 4px, mid-grey at 20%). */
+:root{--gg-dots:radial-gradient(circle,rgba(128,128,128,.2) 1px,transparent 1.1px)}
+.page-list .scroll{background:var(--gg-surface) var(--gg-dots) 0 0/4px 4px;background-attachment:local}
 .page-detail .scroll,.page-settings .scroll{background:var(--gg-container)}
 .inset{padding:0 var(--sds-size-space-400)}
 /* Type: Jost for titles, labels and text; IBM Plex Mono for times. */
@@ -112,10 +114,14 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
 .text-body-small{letter-spacing:-0.02em;line-height:1.4}
 .tape-label{font-weight:500;font-size:0.8235rem;letter-spacing:0.02em;color:var(--gg-secondary)}
 /* The day heading stays at the top while its events scroll under it; the next day's heading pushes it out. The negative margin keeps the spacing as it was. */
-.day-label{position:sticky;top:0;z-index:1;margin:calc(-1 * var(--sds-size-space-300)) 0 0;padding:var(--sds-size-space-300) var(--sds-size-space-400);background:var(--gg-surface);text-align:center;color:var(--gg-tertiary)}
+.day-label{position:sticky;top:0;z-index:1;margin:calc(-1 * var(--sds-size-space-300)) 0 0;padding:var(--sds-size-space-300) var(--sds-size-space-400);background:var(--gg-surface) var(--gg-dots) 0 0/4px 4px;text-align:center;color:var(--gg-tertiary)}
 .tagline-row .tape-tagline{color:var(--gg-secondary);letter-spacing:0}
 .card-head{letter-spacing:0}
 .section-head{color:var(--gg-secondary)}
+/* The back button floats at the top of the event page and Settings while the page scrolls under it. */
+.back-float{position:sticky;top:0;z-index:3;height:0;overflow:visible;pointer-events:none}
+.back-float .back-btn{display:inline-block;margin:var(--sds-size-space-300) var(--sds-size-space-400) 0;pointer-events:auto}
+.scrolled .back-float button{box-shadow:0 0 0 1px var(--gg-stroke)}
 .back-btn{align-self:flex-start}
 .back-btn button{background:var(--gg-surface)!important;border-radius:999px}
 .link-btn{all:unset;cursor:pointer;align-self:flex-start;padding:10px 0;min-height:24px;text-decoration:underline;text-underline-offset:3px;color:var(--gg-primary);font:inherit}

@@ -163,9 +163,35 @@
     }, [feedUrl]);
 
     useEffect(function () { if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [screen, selId]);
+    useEffect(function () {
+      history.replaceState({ gg: 'list' }, '', location.pathname + location.search);
+      function onPop(ev) {
+        var st = ev.state || { gg: 'list' }, name = st.gg === 'detail' || st.gg === 'settings' ? st.gg : 'list';
+        dirRef.current = name === 'list' ? -1 : 1;
+        if (name === 'detail' && st.id) { setSelId(st.id); setDetailsOpen(false); }
+        setToast(null); setScreen(name);
+      }
+      window.addEventListener('popstate', onPop);
+      return function () { window.removeEventListener('popstate', onPop); };
+    }, []);
     useEffect(fitTitle);
 
-    function go(name) { dirRef.current = name === 'list' ? -1 : 1; setScreen(name); setToast(null); }
+    // Pages are browser history entries, so the browser's back (button or edge swipe) works like the app's own back.
+    // The list is the bottom entry; the event page and Settings sit on top of it. Back always lands on the list.
+    function go(name, id) {
+      setToast(null);
+      var st = history.state || {};
+      if (name === 'list') {
+        if (st.gg === 'detail' || st.gg === 'settings') { history.back(); return; } // popstate shows the list
+        dirRef.current = -1; setScreen('list'); return;
+      }
+      dirRef.current = 1;
+      var entry = { gg: name, id: id || null }, hash = name === 'detail' ? '#event' : '#settings';
+      if (st.gg === 'detail' || st.gg === 'settings') history.replaceState(entry, '', hash);
+      else history.pushState(entry, '', hash);
+      if (id) setSelId(id);
+      setScreen(name);
+    }
     function startEdit() { setEditing(true); setDraft(''); setAddrError(''); go('settings'); }
     function saveAddress(ev) {
       ev.preventDefault();
@@ -184,6 +210,12 @@
       flash('Address removed from this phone.');
     }
 
+    // The back button, floating over the page as it scrolls. It gets a thin outline once content passes under it.
+    function markScrolled(ev) { ev.currentTarget.classList.toggle('scrolled', ev.currentTarget.scrollTop > 8); }
+    var backFloat = html`<div class="back-float"><div class="back-btn">
+      <${SDS.IconButton} variant="subtle" aria-label="Back to events" onPress=${function () { go('list'); }}><${I.IconArrowLeft} size="24" /></${SDS.IconButton}>
+    </div></div>`;
+
     var events = prepare(cache && cache.events);
     var hasAddress = !!feedUrl;
     var body;
@@ -194,11 +226,11 @@
       else {
         var long = (sel.details || '').length > 160 || (sel.details || '').split('\n').length > 3;
         var idx = events.indexOf(sel), prevEv = events[idx - 1], nextEv = events[idx + 1];
-        var openEv = function (e, dir) { dirRef.current = dir; setSelId(e.id); setDetailsOpen(false); };
+        var openEv = function (e, dir) { dirRef.current = dir; history.replaceState({ gg: 'detail', id: e.id }, '', '#event'); setSelId(e.id); setDetailsOpen(false); };
         var goPrev = function () { if (prevEv) openEv(prevEv, -1); else go('list'); };
         var goNext = function () { if (nextEv) openEv(nextEv, 1); };
         // Swipe left for the next event. Swipe right always goes back to the list, like the back arrow.
-        var onTouchStart = function (ev) { var t = ev.touches[0]; swipeRef.current = { x: t.clientX, y: t.clientY, at: Date.now() }; };
+        var onTouchStart = function (ev) { var t = ev.touches[0]; swipeRef.current = (!window.navigator.standalone && t.clientX < 30) ? null : { x: t.clientX, y: t.clientY, at: Date.now() }; };
         var onTouchEnd = function (ev) {
           var s0 = swipeRef.current; swipeRef.current = null;
           if (!s0) return;
@@ -206,11 +238,9 @@
           if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - s0.at > 800) return;
           if (dx < 0) goNext(); else go('list');
         };
-        body = html`<div class="scroll" ref=${scrollRef} onTouchStart=${onTouchStart} onTouchEnd=${onTouchEnd}>
-          <header class="cover safe-top" style=${{ padding: 'var(--sds-size-space-300) var(--sds-size-space-400) var(--sds-size-space-600)', display: 'flex', flexDirection: 'column', gap: '40px' }}>
-            <div class="back-btn">
-              <${SDS.IconButton} variant="subtle" aria-label="Back to events" onPress=${function () { go('list'); }}><${I.IconArrowLeft} size="24" /></${SDS.IconButton}>
-            </div>
+        body = html`<div class="scroll" ref=${scrollRef} onScroll=${markScrolled} onTouchStart=${onTouchStart} onTouchEnd=${onTouchEnd}>
+          ${backFloat}
+          <header class="cover safe-top" style=${{ padding: 'calc(var(--sds-size-space-300) + 44px + 40px) var(--sds-size-space-400) var(--sds-size-space-600)', display: 'flex', flexDirection: 'column', gap: '40px' }}>
             <div class="tape-lockup">
               <span class="tagline-row"><span class="tape-tagline">${shortDate(sel.startD) + (sel.allDay ? '' : ' · ' + hm(sel.startD))}</span>${responseLabel(sel) ? html`<span class="tape-tagline">${responseLabel(sel)}</span>` : null}</span>
               <h1 class="text-title-page" style=${{ margin: 0 }}>${sel.title}</h1>
@@ -253,7 +283,7 @@
       // Swipe right to go back to the list. Not from inside a text field, where a sideways drag moves through the text.
       var setStart = function (ev) {
         var inField = ev.target && ev.target.closest && ev.target.closest('input, textarea');
-        var t = ev.touches[0]; swipeRef.current = inField ? null : { x: t.clientX, y: t.clientY, at: Date.now() };
+        var t = ev.touches[0]; swipeRef.current = inField || (!window.navigator.standalone && t.clientX < 30) ? null : { x: t.clientX, y: t.clientY, at: Date.now() };
       };
       var setEnd = function (ev) {
         var s0 = swipeRef.current; swipeRef.current = null;
@@ -261,11 +291,9 @@
         var t = ev.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
         if (dx >= 60 && dx >= Math.abs(dy) * 1.5 && Date.now() - s0.at <= 800) go('list');
       };
-      body = html`<div class="scroll" ref=${scrollRef} onTouchStart=${setStart} onTouchEnd=${setEnd}>
-        <header class="safe-top stack" style=${{ padding: 'var(--sds-size-space-300) var(--sds-size-space-400) var(--sds-size-space-400)', gap: 'var(--sds-size-space-300)' }}>
-          <div class="back-btn">
-            <${SDS.IconButton} variant="subtle" aria-label="Back to events" onPress=${function () { go('list'); }}><${I.IconArrowLeft} size="24" /></${SDS.IconButton}>
-          </div>
+      body = html`<div class="scroll" ref=${scrollRef} onScroll=${markScrolled} onTouchStart=${setStart} onTouchEnd=${setEnd}>
+        ${backFloat}
+        <header class="safe-top stack" style=${{ padding: 'calc(var(--sds-size-space-300) + 44px + var(--sds-size-space-300)) var(--sds-size-space-400) var(--sds-size-space-400)', gap: 'var(--sds-size-space-300)' }}>
           <h1 class="text-title-page" style=${{ margin: 0 }}>Settings</h1>
         </header>
         <div class="stack" style=${{ padding: '0 var(--sds-size-space-400) var(--sds-size-space-800)', gap: 'var(--sds-size-space-800)' }}>
@@ -372,7 +400,7 @@
           ${g.items.map(function (e) {
             return html`<article key=${e.id} class="card">
               <div class="card-head"><span>${timeRange(e, true)}</span>${responseLabel(e) ? html`<span class="response">${responseLabel(e)}</span>` : null}</div>
-              <button class="ev-open" type="button" onClick=${function () { setSelId(e.id); setDetailsOpen(false); go('detail'); }}>
+              <button class="ev-open" type="button" onClick=${function () { setDetailsOpen(false); go('detail', e.id); }}>
                 <span class="text-heading">${e.title}</span>
                 ${e.place ? html`<span class="text-body-small muted">${e.place}</span>` : null}
               </button>
