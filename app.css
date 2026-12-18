@@ -67,9 +67,9 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
   --gg-secondary:#666666;    /* Secondary */
   --gg-tertiary:#666666;     /* Tertiary is #8f8f8f in Figma; darkened here because #8f8f8f on Surface is only 2.9:1, below the 4.5:1 that small text needs */
   --gg-stroke:#cccccc;       /* Stroke */
-  --sds-typography-family-slab:Futura,"Jost","Century Gothic",sans-serif;
-  --sds-typography-family-narrow:Futura,"Jost","Century Gothic",sans-serif;
-  --sds-typography-family-sans:"Open Sans",system-ui,sans-serif;
+  --sds-typography-family-slab:"Jost","Century Gothic",sans-serif;
+  --sds-typography-family-narrow:"Jost","Century Gothic",sans-serif;
+  --sds-typography-family-sans:"Jost",system-ui,sans-serif;
   --sds-color-background-default-default:var(--gg-container);
   --sds-color-background-default-secondary:var(--gg-container);
   --sds-color-background-default-tertiary:var(--gg-surface);
@@ -80,7 +80,7 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
   --sds-color-icon-brand-default:var(--gg-primary);
   --sds-color-text-brand-default:var(--gg-primary);
   --sds-color-background-brand-default:var(--gg-primary);
-  --sds-color-background-brand-hover:var(--gg-secondary);
+  --sds-color-background-brand-hover:var(--gg-secondary);--sds-color-background-default-default-hover:var(--gg-surface);--sds-color-background-default-secondary-hover:var(--gg-surface);--sds-color-background-default-tertiary-hover:var(--gg-surface);
   --sds-color-border-brand-default:var(--gg-primary);
   --sds-color-text-brand-on-brand:var(--gg-container);
   --sds-color-icon-default-default:var(--gg-primary);
@@ -96,7 +96,7 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
 .page-list .scroll{background:var(--gg-surface)}
 .page-detail .scroll,.page-settings .scroll{background:var(--gg-container)}
 .inset{padding:0 var(--sds-size-space-400)}
-/* Type: Futura for titles and labels (built into iPhones; Jost elsewhere), Open Sans for text, IBM Plex Mono for times. */
+/* Type: Jost for titles, labels and text; IBM Plex Mono for times. */
 .text-title-page{letter-spacing:-0.01em;line-height:1.28}
 .text-heading{letter-spacing:-0.03em;line-height:1.2}
 .text-body-small{letter-spacing:-0.02em;line-height:1.4}
