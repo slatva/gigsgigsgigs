@@ -137,3 +137,7 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
 .seg span{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 var(--sds-size-space-200);border-radius:var(--sds-size-radius-200);color:var(--gg-primary);text-align:center}
 .seg input:checked+span{background:var(--gg-primary);color:var(--gg-container);font-weight:600}
 .seg input:focus-visible+span{outline:2px solid var(--gg-primary);outline-offset:2px}
+
+/* Links in event details */
+.detail-link{color:var(--gg-primary);text-decoration:underline;text-underline-offset:3px}
+.detail-link:focus-visible{outline:2px solid var(--gg-primary);outline-offset:2px;border-radius:2px}

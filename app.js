@@ -99,6 +99,23 @@
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitTitle);
   window.addEventListener('resize', fitTitle);
 
+  // Web addresses in event details become links. Only http(s) and www. addresses; trailing punctuation stays text.
+  var URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+  function linkParts(text) {
+    var parts = [], last = 0, m;
+    URL_RE.lastIndex = 0;
+    while ((m = URL_RE.exec(text))) {
+      var url = m[0], tail = '';
+      while (/[.,;:!?)\]]$/.test(url) && !(url.slice(-1) === ')' && (url.split('(').length > url.split(')').length - 1))) { tail = url.slice(-1) + tail; url = url.slice(0, -1); }
+      if (m.index > last) parts.push(text.slice(last, m.index));
+      parts.push({ href: /^www\./i.test(url) ? 'https://' + url : url, text: url });
+      if (tail) parts.push(tail);
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) parts.push(text.slice(last));
+    return parts;
+  }
+
   // Appearance: 'light', 'dark' or 'auto' (follows the phone). Saved on this phone.
   var THEME_CLASS = { light: 'tape-light', dark: 'tape-dark', auto: 'tape-system' };
   var BAR = { light: '#ffffff', dark: '#242424' };
@@ -263,7 +280,9 @@
               ${sel.details ? html`<div class="stack" style=${{ gap: '2px' }}>
                 <dt class="tape-label muted">Details</dt>
                 <dd class="text-body-base" style=${{ margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                  <span id="ev-details" class=${long && !detailsOpen ? 'clamp' : ''} style=${{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>${sel.details}</span>
+                  <span id="ev-details" class=${long && !detailsOpen ? 'clamp' : ''} style=${{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>${linkParts(sel.details).map(function (p, i) {
+                    return typeof p === 'string' ? p : html`<a key=${i} class="detail-link" href=${p.href} target="_blank" rel="noopener noreferrer">${p.text}</a>`;
+                  })}</span>
                   ${long ? html`<button class="link-btn" type="button" aria-expanded=${detailsOpen} aria-controls="ev-details" onClick=${function () { setDetailsOpen(!detailsOpen); }}>${detailsOpen ? 'Show less' : 'Show more'}</button>` : null}
                 </dd>
               </div>` : null}
