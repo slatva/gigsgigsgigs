@@ -266,7 +266,7 @@
         };
         body = html`<div class="scroll" ref=${scrollRef} onScroll=${markScrolled} onTouchStart=${onTouchStart} onTouchEnd=${onTouchEnd}>
           ${backFloat}
-          <header class="cover safe-top" style=${{ padding: '40px var(--sds-size-space-400) var(--sds-size-space-600)', display: 'flex', flexDirection: 'column', gap: '40px' }}>
+          <header class="cover head-bar title-band safe-top" style=${{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
             <div class="tape-lockup">
               <span class="tagline-row"><span class="tape-tagline">${shortDate(sel.startD) + (sel.allDay ? '' : ' · ' + hm(sel.startD))}</span>${responseLabel(sel) ? html`<span class="tape-tagline">${responseLabel(sel)}</span>` : null}</span>
               <h1 class="text-title-page" style=${{ margin: 0 }}>${sel.title}</h1>
@@ -321,10 +321,10 @@
       };
       body = html`<div class="scroll" ref=${scrollRef} onScroll=${markScrolled} onTouchStart=${setStart} onTouchEnd=${setEnd}>
         ${backFloat}
-        <header class="safe-top stack" style=${{ padding: '40px var(--sds-size-space-400) var(--sds-size-space-400)', gap: 'var(--sds-size-space-300)' }}>
+        <header class="cover head-bar title-band settings-band safe-top stack" style=${{ gap: 'var(--sds-size-space-300)' }}>
           <h1 class="text-title-page" style=${{ margin: 0 }}>Settings</h1>
         </header>
-        <div class="stack" style=${{ padding: '0 var(--sds-size-space-400) var(--sds-size-space-800)', gap: 'var(--sds-size-space-800)' }}>
+        <div class="stack" style=${{ padding: 'var(--gg-band-gap) var(--sds-size-space-400) var(--sds-size-space-800)', gap: 'var(--sds-size-space-800)' }}>
           <section class="stack" aria-labelledby="h-feed" style=${{ gap: 'var(--sds-size-space-300)' }}>
             <h2 id="h-feed" class="tape-label section-head">Facebook feed</h2>
             ${showForm ? html`<form class="stack addr-form" noValidate onSubmit=${saveAddress} style=${{ gap: 'var(--sds-size-space-300)' }}>
@@ -480,7 +480,7 @@
     var pageKey = screen + ':' + (screen === 'detail' ? selId : '');
     var anim = screen === 'list' ? '' : dirRef.current < 0 ? ' enter-back' : ' enter-fwd';
     return html`<div class="app">
-      <div class=${screen === 'settings' ? 'statusbar on-page' : screen === 'list' ? 'statusbar on-head' : 'statusbar'} aria-hidden="true"></div>
+      <div class="statusbar on-head" aria-hidden="true"></div>
       <div key=${pageKey} class=${'page page-' + screen + anim}>${body}</div>
       <div class="toast" role="status" aria-live="polite">${toast ? html`<div><span class="text-body-strong">${toast}</span></div>` : null}</div>
     </div>`;

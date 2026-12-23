@@ -178,3 +178,18 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
 .theme-opt input:checked+.tile{box-shadow:inset 0 0 0 2px var(--gg-accent);font-weight:600}
 .theme-opt input:focus-visible+.tile{outline:2px solid var(--gg-primary);outline-offset:2px}
 .seg input:checked+span{background:var(--gg-accent);color:var(--gg-on-accent)}
+
+/* Event page: the top of the page (back button, date line and title) is a band in the theme's head colour.
+   The header slides up under the floating back button (3.5rem = its top margin plus its height), so the band starts at the top. */
+.title-band{margin-top:-3.5rem;padding:calc(3.5rem + 40px) var(--sds-size-space-400) var(--sds-size-space-600)}
+.cover.head-bar .tagline-row .tape-tagline,.cover.head-bar .text-title-page{color:var(--gg-on-head)}
+/* The back button: Plain keeps its grey circle; on a coloured band it is a tint of the band, with the band's text colour. */
+:root{--gg-back-bg:var(--gg-surface);--gg-back-fg:var(--gg-primary)}
+:root:root:root[data-gg]{--gg-back-bg:color-mix(in srgb,var(--gg-on-head) 18%,var(--gg-head));--gg-back-fg:var(--gg-on-head)}
+.page-detail .back-btn button,.page-settings .back-btn button{background:var(--gg-back-bg)!important;color:var(--gg-back-fg)!important}
+.page-detail .back-btn button svg,.page-detail .back-btn button svg *,.page-settings .back-btn button svg,.page-settings .back-btn button svg *{stroke:var(--gg-back-fg)!important}
+
+/* Settings: the same band as the event page. Plain keeps its old spacing; with a coloured band the first section gets room below it. */
+.settings-band{padding-bottom:var(--sds-size-space-400)}
+:root{--gg-band-gap:0px}
+:root:root:root[data-gg]{--gg-band-gap:var(--sds-size-space-600)}
