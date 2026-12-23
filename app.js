@@ -57,7 +57,11 @@
       if (e.allDay && endD <= startD) endD = new Date(startD.getTime() + 86400000);
       return Object.assign({}, e, { startD: startD, endD: endD });
     }).filter(function (e) {
-      return !isNaN(e.startD) && (e.endD > now || (e.endD.getTime() === e.startD.getTime() && e.startD >= startOfDay(now)));
+      // An event stays on the list until 05:00 the morning after the day it starts,
+      // or until it ends if that is later (events running over several days).
+      if (isNaN(e.startD)) return false;
+      var cutoff = new Date(e.startD.getFullYear(), e.startD.getMonth(), e.startD.getDate() + 1, 5, 0, 0);
+      return now < Math.max(cutoff.getTime(), e.endD.getTime());
     }).sort(function (a, b) { return a.startD - b.startD; });
   }
 
