@@ -120,26 +120,31 @@
     return parts;
   }
 
-  // Appearance: 'light', 'dark' or 'auto' (follows the phone). Saved on this phone.
+  // Appearance: a theme ('plain' or one of the cassette themes) and, for Plain only, a mode:
+  // 'light', 'dark' or 'auto' (follows the phone). Cassette themes have one fixed look. Both are saved on this phone.
+  var PALETTES = {"ux": {"name": "UX", "mode": "light", "head": "#b5480e", "surface": "#efe6dc", "accent": "#b5480e"}, "hf-s": {"name": "HF-S", "mode": "light", "head": "#13804a", "surface": "#e6e9f2", "accent": "#13804a"}, "hf-es": {"name": "HF-ES", "mode": "light", "head": "#2b3a9e", "surface": "#e4e6e8", "accent": "#2b3a9e"}, "ux-s": {"name": "UX-S", "mode": "light", "head": "#c9ae7a", "surface": "#ebe6dc", "accent": "#a8204a"}, "ux-pro": {"name": "UX-PRO", "mode": "dark", "head": "#f2f2f2", "surface": "#0d0d0d", "accent": "#ff5a5f"}, "hf-x": {"name": "HF-X", "mode": "light", "head": "#4a33a8", "surface": "#e6eef3", "accent": "#4a33a8"}, "hf-pro": {"name": "HF-PRO", "mode": "light", "head": "#2230a6", "surface": "#ececf0", "accent": "#2230a6"}, "ucx-s": {"name": "UCX-S", "mode": "dark", "head": "#7a5837", "surface": "#141313", "accent": "#c49a62"}, "metal-es": {"name": "Metal-ES", "mode": "dark", "head": "#d8bf94", "surface": "#16151a", "accent": "#d8bf94"}};
   var THEME_CLASS = { light: 'tape-light', dark: 'tape-dark', auto: 'tape-system' };
   var BAR = { light: '#ffffff', dark: '#242424' };
-  function applyTheme(t) {
-    var el = document.documentElement;
+  function applyTheme(mode, palette) {
+    var el = document.documentElement, p = PALETTES[palette];
     el.classList.remove('tape-light', 'tape-dark', 'tape-system');
-    el.classList.add(THEME_CLASS[t] || 'tape-system');
-    // The status bar colour: both tags show the chosen colour, or follow the phone on Auto.
+    el.classList.add(p ? (p.mode === 'dark' ? 'tape-dark' : 'tape-light') : (THEME_CLASS[mode] || 'tape-system'));
+    if (p) el.setAttribute('data-gg', palette); else el.removeAttribute('data-gg');
+    // The browser bar colour follows the list header: the theme's head colour, or Plain's light/dark/auto.
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
       var own = /dark/.test(m.media) ? BAR.dark : BAR.light;
-      m.content = t === 'light' || t === 'dark' ? BAR[t] : own;
+      m.content = p ? p.head : mode === 'light' || mode === 'dark' ? BAR[mode] : own;
     });
   }
-  applyTheme(load('fbev.theme', 'auto'));
+  applyTheme(load('fbev.theme', 'auto'), load('fbev.palette', 'plain'));
 
   function App() {
     var _feed = useState(load('fbev.feedUrl', null)), feedUrl = _feed[0], setFeedUrl = _feed[1];
     var _cache = useState(load('fbev.cache', null)), cache = _cache[0], setCache = _cache[1];
     var _theme = useState(load('fbev.theme', 'auto')), theme = _theme[0], setTheme = _theme[1];
-    function chooseTheme(t) { setTheme(t); store('fbev.theme', t === 'auto' ? null : t); applyTheme(t); }
+    var _pal = useState(load('fbev.palette', 'plain')), palette = PALETTES[_pal[0]] ? _pal[0] : 'plain', setPalette = _pal[1];
+    function chooseTheme(t) { setTheme(t); store('fbev.theme', t === 'auto' ? null : t); applyTheme(t, palette); }
+    function choosePalette(k) { setPalette(k); store('fbev.palette', k === 'plain' ? null : k); applyTheme(theme, k); }
     // status: ok | loading | error | rejected
     var _status = useState('ok'), status = _status[0], setStatus = _status[1];
     var _busy = useState(false), busy = _busy[0], setBusy = _busy[1];
@@ -363,13 +368,21 @@
           </section>` : null}
           <section class="stack" aria-labelledby="h-look" style=${{ gap: 'var(--sds-size-space-300)' }}>
             <h2 id="h-look" class="tape-label section-head">Appearance</h2>
-            <fieldset class="segmented">
+            <fieldset class="theme-grid">
               <legend>Theme</legend>
+              ${[['plain', { name: 'Plain', head: '#ffffff', surface: '#ebebeb', accent: '#1a1a1a' }]].concat(Object.keys(PALETTES).map(function (k) { return [k, PALETTES[k]]; })).map(function (o) {
+                var p = o[1];
+                return html`<label key=${o[0]} class="theme-opt"><input type="radio" name="palette" value=${o[0]} checked=${palette === o[0]} onChange=${function () { choosePalette(o[0]); }} />
+                  <span class="tile"><span class="chip" aria-hidden="true"><i style=${{ background: p.head }}></i><i style=${{ background: p.surface }}></i><i style=${{ background: p.accent }}></i></span><span>${p.name}</span></span></label>`;
+              })}
+            </fieldset>
+            ${palette === 'plain' ? html`<fieldset class="segmented">
+              <legend>Plain theme mode</legend>
               ${[['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']].map(function (o) {
                 return html`<label key=${o[0]} class="seg"><input type="radio" name="theme" value=${o[0]} checked=${theme === o[0]} onChange=${function () { chooseTheme(o[0]); }} /><span>${o[1]}</span></label>`;
               })}
             </fieldset>
-            <p class="text-body-small muted" style=${{ margin: 0 }}>Auto follows your phone's setting.</p>
+            <p class="text-body-small muted" style=${{ margin: 0 }}>Auto follows your phone's setting.</p>` : html`<p class="text-body-small muted" style=${{ margin: 0 }}>Cassette themes look the same in light and dark mode.</p>`}
           </section>
           <section class="stack" aria-labelledby="h-priv" style=${{ gap: 'var(--sds-size-space-300)' }}>
             <h2 id="h-priv" class="tape-label section-head">Privacy</h2>
@@ -446,7 +459,7 @@
       });
 
       body = html`<div class="scroll" ref=${scrollRef}>
-        <header class="cover safe-top" style=${{ padding: 'var(--sds-size-space-600) var(--sds-size-space-200) var(--sds-size-space-400) var(--sds-size-space-400)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sds-size-space-200)' }}>
+        <header class="cover head-bar safe-top" style=${{ padding: 'var(--sds-size-space-600) var(--sds-size-space-200) var(--sds-size-space-400) var(--sds-size-space-400)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sds-size-space-200)' }}>
           <div class="tape-lockup title-room">
             <h1 class="text-title-page app-title" style=${{ margin: 0 }}>GigsGigsGigs</h1>
           </div>
@@ -467,7 +480,7 @@
     var pageKey = screen + ':' + (screen === 'detail' ? selId : '');
     var anim = screen === 'list' ? '' : dirRef.current < 0 ? ' enter-back' : ' enter-fwd';
     return html`<div class="app">
-      <div class=${screen === 'settings' ? 'statusbar on-page' : 'statusbar'} aria-hidden="true"></div>
+      <div class=${screen === 'settings' ? 'statusbar on-page' : screen === 'list' ? 'statusbar on-head' : 'statusbar'} aria-hidden="true"></div>
       <div key=${pageKey} class=${'page page-' + screen + anim}>${body}</div>
       <div class="toast" role="status" aria-live="polite">${toast ? html`<div><span class="text-body-strong">${toast}</span></div>` : null}</div>
     </div>`;

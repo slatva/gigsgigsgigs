@@ -68,6 +68,11 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
   --gg-secondary:#666666;    /* Secondary */
   --gg-tertiary:#666666;     /* Tertiary is #8f8f8f in Figma; darkened here because #8f8f8f on Surface is only 2.9:1, below the 4.5:1 that small text needs */
   --gg-stroke:#cccccc;       /* Stroke */
+  --gg-head:var(--gg-container);       /* list header and status strip */
+  --gg-on-head:var(--gg-primary);
+  --gg-accent:var(--gg-primary);       /* primary button, selected options, response label */
+  --gg-on-accent:var(--gg-container);
+  --gg-accent-hover:var(--gg-secondary);
   --sds-typography-family-slab:"Jost","Century Gothic",sans-serif;
   --sds-typography-family-narrow:"Jost","Century Gothic",sans-serif;
   --sds-typography-family-sans:"Jost",system-ui,sans-serif;
@@ -80,10 +85,10 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
   --sds-color-border-default-default:var(--gg-stroke);
   --sds-color-icon-brand-default:var(--gg-primary);
   --sds-color-text-brand-default:var(--gg-primary);
-  --sds-color-background-brand-default:var(--gg-primary);
-  --sds-typography-body-size-medium:1.0588rem;--sds-typography-body-size-small:.9412rem;--sds-color-background-brand-hover:var(--gg-secondary);--sds-color-background-disabled-default:var(--gg-surface);--sds-color-border-disabled-default:var(--gg-stroke);--sds-color-text-disabled-default:var(--gg-secondary);--sds-color-text-disabled-on-disabled:var(--gg-secondary);--sds-color-icon-disabled-default:var(--gg-secondary);--sds-color-icon-disabled-on-disabled:var(--gg-secondary);--sds-color-background-default-default-hover:var(--gg-surface);--sds-color-background-default-secondary-hover:var(--gg-surface);--sds-color-background-default-tertiary-hover:var(--gg-surface);
-  --sds-color-border-brand-default:var(--gg-primary);
-  --sds-color-text-brand-on-brand:var(--gg-container);
+  --sds-color-background-brand-default:var(--gg-accent);
+  --sds-typography-body-size-medium:1.0588rem;--sds-typography-body-size-small:.9412rem;--sds-color-background-brand-hover:var(--gg-accent-hover);--sds-color-background-disabled-default:var(--gg-surface);--sds-color-border-disabled-default:var(--gg-stroke);--sds-color-text-disabled-default:var(--gg-secondary);--sds-color-text-disabled-on-disabled:var(--gg-secondary);--sds-color-icon-disabled-default:var(--gg-secondary);--sds-color-icon-disabled-on-disabled:var(--gg-secondary);--sds-color-background-default-default-hover:var(--gg-surface);--sds-color-background-default-secondary-hover:var(--gg-surface);--sds-color-background-default-tertiary-hover:var(--gg-surface);
+  --sds-color-border-brand-default:var(--gg-accent);
+  --sds-color-text-brand-on-brand:var(--gg-on-accent);
   --sds-color-icon-default-default:var(--gg-primary);
 }
 /* Dark: when Settings > Appearance is Dark (html.tape-dark), or Auto (html.tape-system) and the phone is in dark mode. */
@@ -144,3 +149,32 @@ html.ios-top-fix .statusbar{height:calc(max(env(safe-area-inset-top),var(--sb-fi
 
 /* Onboarding steps */
 .setup-steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:var(--sds-size-space-200)}
+
+/* ── Cassette themes (Settings > Appearance). Each has one fixed look; Plain keeps Light, Dark and Auto. ── */
+:root:root:root[data-gg="ux"]{--gg-surface:#efe6dc;--gg-container:#ffffff;--gg-primary:#2a1a10;--gg-secondary:#6b5446;--gg-tertiary:#6b5446;--gg-stroke:#d8c9ba;--gg-head:#b5480e;--gg-on-head:#ffffff;--gg-accent:#b5480e;--gg-on-accent:#ffffff;--gg-accent-hover:#9a3c0b}
+:root:root:root[data-gg="hf-s"]{--gg-surface:#e6e9f2;--gg-container:#ffffff;--gg-primary:#14261d;--gg-secondary:#4f6157;--gg-tertiary:#4f6157;--gg-stroke:#c9cfdc;--gg-head:#13804a;--gg-on-head:#ffffff;--gg-accent:#13804a;--gg-on-accent:#ffffff;--gg-accent-hover:#0f6b3e}
+:root:root:root[data-gg="hf-es"]{--gg-surface:#e4e6e8;--gg-container:#ffffff;--gg-primary:#15172b;--gg-secondary:#545866;--gg-tertiary:#545866;--gg-stroke:#c7cacf;--gg-head:#2b3a9e;--gg-on-head:#ffffff;--gg-accent:#2b3a9e;--gg-on-accent:#ffffff;--gg-accent-hover:#22307f}
+:root:root:root[data-gg="ux-s"]{--gg-surface:#ebe6dc;--gg-container:#ffffff;--gg-primary:#22201c;--gg-secondary:#625c52;--gg-tertiary:#625c52;--gg-stroke:#d3ccbf;--gg-head:#c9ae7a;--gg-on-head:#22201c;--gg-accent:#a8204a;--gg-on-accent:#ffffff;--gg-accent-hover:#8e1b3f}
+:root:root:root[data-gg="ux-pro"]{--gg-surface:#0d0d0d;--gg-container:#1c1c1c;--gg-primary:#f2f2f2;--gg-secondary:#a9a9a9;--gg-tertiary:#a9a9a9;--gg-stroke:#4d4d4d;--gg-head:#f2f2f2;--gg-on-head:#0d0d0d;--gg-accent:#ff5a5f;--gg-on-accent:#0d0d0d;--gg-accent-hover:#ff7a7e}
+:root:root:root[data-gg="hf-x"]{--gg-surface:#e6eef3;--gg-container:#ffffff;--gg-primary:#191744;--gg-secondary:#525574;--gg-tertiary:#525574;--gg-stroke:#c8d3dc;--gg-head:#4a33a8;--gg-on-head:#ffffff;--gg-accent:#4a33a8;--gg-on-accent:#ffffff;--gg-accent-hover:#3d2a8c}
+:root:root:root[data-gg="hf-pro"]{--gg-surface:#ececf0;--gg-container:#ffffff;--gg-primary:#10154a;--gg-secondary:#535775;--gg-tertiary:#535775;--gg-stroke:#cccdd6;--gg-head:#2230a6;--gg-on-head:#ffffff;--gg-accent:#2230a6;--gg-on-accent:#ffffff;--gg-accent-hover:#1b278a}
+:root:root:root[data-gg="ucx-s"]{--gg-surface:#141313;--gg-container:#24211f;--gg-primary:#f1ece6;--gg-secondary:#b3a89c;--gg-tertiary:#b3a89c;--gg-stroke:#4f4842;--gg-head:#7a5837;--gg-on-head:#f1ece6;--gg-accent:#c49a62;--gg-on-accent:#141313;--gg-accent-hover:#d4ae7c}
+:root:root:root[data-gg="metal-es"]{--gg-surface:#16151a;--gg-container:#24232a;--gg-primary:#f3efe9;--gg-secondary:#b4aea6;--gg-tertiary:#b4aea6;--gg-stroke:#4c4a52;--gg-head:#d8bf94;--gg-on-head:#16151a;--gg-accent:#d8bf94;--gg-on-accent:#16151a;--gg-accent-hover:#e6d2ad}
+/* The list header is filled with the theme's head colour; its title and icons take the matching text colour. */
+.cover.head-bar{background:var(--gg-head);color:var(--gg-on-head);--sds-color-text-default-default:var(--gg-on-head);--sds-color-icon-default-default:var(--gg-on-head)}
+.cover.head-bar .app-title{color:var(--gg-on-head)}
+.cover.head-bar svg,.cover.head-bar svg *{stroke:var(--gg-on-head)!important}
+.cover.head-bar .button[data-hovered],.cover.head-bar .button[data-pressed]{--button-background-color:color-mix(in srgb,var(--gg-on-head) 14%,transparent)!important}
+.statusbar.on-head{background:var(--gg-head)}
+.card-head .response{color:var(--gg-accent)}
+/* Theme picker */
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:var(--sds-size-space-200);margin:0;padding:0;border:0;min-width:0}
+.theme-grid legend{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.theme-opt{position:relative;display:block}
+.theme-opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.theme-opt .tile{display:flex;align-items:center;gap:var(--sds-size-space-300);min-height:44px;padding:var(--sds-size-space-200) var(--sds-size-space-300);border-radius:var(--sds-size-radius-200);box-shadow:inset 0 0 0 1px var(--gg-stroke);color:var(--gg-primary)}
+.theme-opt .chip{flex:none;display:flex;width:2.25rem;height:1.5rem;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--gg-stroke)}
+.theme-opt .chip i{flex:1}
+.theme-opt input:checked+.tile{box-shadow:inset 0 0 0 2px var(--gg-accent);font-weight:600}
+.theme-opt input:focus-visible+.tile{outline:2px solid var(--gg-primary);outline-offset:2px}
+.seg input:checked+span{background:var(--gg-accent);color:var(--gg-on-accent)}
