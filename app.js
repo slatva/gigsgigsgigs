@@ -87,16 +87,20 @@
 
   function Lines() { return html`<div class="lines" aria-hidden="true"><i></i><i></i><i></i></div>`; }
 
-  // The app name always fits its line: it grows or shrinks with the screen width, keeping a clear gap
-  // before the icons. It ignores the phone's text size, so it never runs into the icons.
-  var TITLE_GAP = 16, TITLE_MAX = 48;
+  // The app name sits on its own row in Jost Black and is as big as the screen allows: it fills the width of its row.
+  // It ignores the phone's text size, so it always fits on one line.
+  var TITLE_MAX = 200;
   function fitTitle() {
     var t = document.querySelector('.app-title');
     if (!t || !t.parentElement) return;
-    var room = t.parentElement.clientWidth - TITLE_GAP;
+    var cs = getComputedStyle(t.parentElement);
+    var room = t.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     if (room <= 0) return;
     t.style.setProperty('font-size', '100px', 'important');
-    var size = Math.min(TITLE_MAX, Math.floor(100 * room / t.scrollWidth * 10) / 10);
+    var r = document.createRange(); r.selectNodeContents(t);
+    var w = r.getBoundingClientRect().width;
+    if (!w) return;
+    var size = Math.min(TITLE_MAX, Math.floor(100 * room / w * 10) / 10);
     t.style.setProperty('font-size', size + 'px', 'important');
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
@@ -459,13 +463,13 @@
       });
 
       body = html`<div class="scroll" ref=${scrollRef}>
-        <header class="cover head-bar safe-top" style=${{ padding: 'var(--sds-size-space-600) var(--sds-size-space-200) var(--sds-size-space-400) var(--sds-size-space-400)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sds-size-space-200)' }}>
-          <div class="tape-lockup title-room">
-            <h1 class="text-title-page app-title" style=${{ margin: 0 }}>GigsGigsGigs</h1>
-          </div>
+        <header class="cover head-bar list-head safe-top">
           <div class="head-actions">
             ${hasAddress ? html`<${SDS.IconButton} variant="subtle" aria-label=${busy ? 'Refreshing events' : 'Refresh events'} isDisabled=${busy} onPress=${function () { refresh(); }}><${I.IconRefreshCw} size="24" /></${SDS.IconButton}>` : null}
             <${SDS.IconButton} variant="subtle" aria-label="Settings" onPress=${function () { setEditing(false); go('settings'); }}><${I.IconSettings} size="24" /></${SDS.IconButton}>
+          </div>
+          <div class="tape-lockup title-room">
+            <h1 class="text-title-page app-title" style=${{ margin: 0 }}>GigsGigsGigs</h1>
           </div>
         </header>
         <div class="stack events" aria-busy=${status === 'loading' ? 'true' : 'false'} style=${{ padding: 'var(--sds-size-space-600) 0 var(--sds-size-space-800)', gap: 'var(--sds-size-space-600)' }}>
